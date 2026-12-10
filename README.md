@@ -1,17 +1,11 @@
-# Learn • Read • Grow — Grade R Adventure World
+# My Little Learning Universe — Grade R Adaptive Adventure
 
-A gamified, child-friendly South African CAPS Grade R educational web application built from the **Learn • Read • Grow** Grade R Mathematics, Literacy, Life Skills, Word Families, Maths Mastery & Beyond, and How to Tell Time workbooks.
+An interactive, South African DBE CAPS-aligned Grade R learning universe by **Learn • Read • Grow**, now including all **41 phonic lessons** and the **Makharij Pronunciation Guide** from *Towards Reading the Qur'an — Part One* (Lenasia Muslim Association) inside **My Arabic Garden**.
 
-## Deploy Live on GitHub Pages (3 Steps)
+## Deploy to GitHub Pages
+1. Upload all files in this archive (`index.html`, `.nojekyll`, `README.md`, and `assets/`) to a GitHub repository.
+2. Go to **Settings → Pages → Build and deployment**, choose **Deploy from a branch** (`main` / `/root`), and click **Save**.
+3. Open your live GitHub Pages URL!
 
-1. Create a new repository on [GitHub](https://github.com/new) (e.g. `learn-read-grow-grade-r`).
-2. Unzip this folder and upload all files (`index.html`, `.nojekyll`, `README.md`, and the `assets/` folder) to the repository root, then commit.
-3. Open **Settings → Pages**, set **Source** to `Deploy from a branch`, select `main` and `/ (root)`, and click **Save**. Your live site URL will appear within 1–2 minutes!
-
-## Local Preview
-Unzip the folder and double-click `index.html` in Chrome, Safari, Edge, or Firefox.
-
-## Parent / Educator Dashboard
-- Tap **🔒 Parent** in the top navigation bar.
-- Default PIN: **`1234`** (changeable anytime under *Parent Security & Data Controls*).
-- Includes 3-stage mastery analytics (`Not yet introduced`, `Developing`, `Mastered`), Chart.js subject & timeline charts, adaptive practice recommendations, CSV progress report export, and a form to add new PDF missions.
+## Parent Dashboard
+- Click **🔒 Parent** in the top bar and enter the default PIN `1234` (changeable inside the dashboard).
