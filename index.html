@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn • Read • Grow — Grade R Adventure World</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --font-kids: 'Quicksand', 'Nunito', 'Century Gothic', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-kids);
+      background: #F0F9FF;
+      color: #0F172A;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .game-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .map-pin:hover, .map-pin:focus-visible {
+      transform: translate(-50%, -58%) scale(1.07);
+      z-index: 20;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(-50%, -50%); }
+      50% { transform: translate(-50%, -56%); }
+    }
+    .pin-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .pin-float:hover { animation: none; transform: translate(-50%, -58%) scale(1.08); }
+    .choice-tile {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .choice-tile:active { transform: scale(0.96); }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .toast-enter {
+      animation: toastPop 0.28s ease forwards;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    canvas#trace-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-sky-400 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo.jpg"
+             alt="Learn Read Grow Logo" class="h-11 sm:h-12 w-auto rounded-xl object-contain" />
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Grade R Adventure World</h1>
+          <p id="header-child-tagline" class="text-xs sm:text-sm font-bold text-sky-700">Welcome, Explorer!</p>
+        </div>
+      </div>
+
+      <!-- Child Status & Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-nav-map" type="button" class="px-3 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1.5">
+          <span>&#128506;</span><span>Map</span>
+        </button>
+        <button id="btn-nav-avatar" type="button" class="px-3 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1.5">
+          <span id="nav-avatar-emoji">&#129409;</span><span>Avatar &amp; Shop</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-900 font-extrabold text-xs sm:text-sm flex items-center gap-1" title="Stars Earned">
+          <span>&#11088;</span><span id="hud-stars">0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-yellow-100 border-2 border-yellow-400 text-yellow-900 font-extrabold text-xs sm:text-sm flex items-center gap-1" title="Adventure Coins">
+          <span>&#129689;</span><span id="hud-coins">0</span>
+        </div>
+        <button id="btn-sound" type="button" class="px-2.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300" title="Toggle Sound & Voice">
+          &#128266;
+        </button>
+        <button id="btn-music" type="button" class="px-2.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300" title="Toggle Gentle Background Music">
+          &#127925;
+        </button>
+        <button id="btn-parent-gate" type="button" class="px-3 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>&#128274;</span><span class="hidden sm:inline">Parent</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Viewport -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5">
+
+    <!-- VIEW 1: WELCOME / PROFILE SETUP -->
+    <section id="view-welcome" class="hidden">
+      <div class="game-card p-6 sm:p-8 max-w-3xl mx-auto text-center">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-sm mb-3">
+          SOUTH AFRICAN CAPS GRADE R ADVENTURE
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-2">Create Your Explorer!</h2>
+        <p class="text-slate-600 font-semibold mb-6">Pick your animal friend, type your name, and start your adventure across 5 magical worlds!</p>
+
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 mb-6" id="welcome-char-grid"></div>
+
+        <div class="max-w-md mx-auto mb-6">
+          <label for="welcome-name-input" class="block text-left text-sm font-extrabold text-slate-700 mb-1.5">Explorer's Name</label>
+          <input id="welcome-name-input" type="text" maxlength="24" placeholder="e.g. Mia or Liam"
+                 class="w-full px-4 py-3 text-lg font-bold rounded-2xl border-3 border-sky-300 focus:border-sky-500 focus:outline-none bg-sky-50/50" />
+        </div>
+
+        <button id="btn-start-adventure" type="button"
+                class="px-8 py-4 rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-600 hover:to-emerald-600 text-white font-extrabold text-xl shadow-lg transition transform hover:scale-105">
+          &#128640; Start My Adventure!
+        </button>
+
+        <div id="existing-profiles-wrap" class="mt-7 pt-5 border-t-2 border-slate-100 hidden">
+          <p class="text-sm font-bold text-slate-500 mb-3">Or continue as an existing explorer:</p>
+          <div id="existing-profiles-list" class="flex flex-wrap justify-center gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ILLUSTRATED ADVENTURE WORLD MAP -->
+    <section id="view-map" class="hidden space-y-5">
+      <!-- Greeting & Adaptive Smart Practice Banner -->
+      <div class="flex flex-col md:flex-row gap-4 items-stretch">
+        <div class="game-card p-4 sm:p-5 flex-1 flex items-center gap-4 bg-gradient-to-r from-white to-sky-50">
+          <div id="map-avatar-badge" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-pink-100 border-3 border-pink-400 flex flex-col items-center justify-center text-3xl sm:text-4xl shrink-0 relative">
+            <span id="map-avatar-hat" class="text-lg absolute -top-3"></span>
+            <span id="map-avatar-face">&#129409;</span>
+            <span id="map-avatar-acc" class="text-sm absolute -bottom-1 -right-1"></span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="map-greeting" class="text-xl sm:text-2xl font-extrabold text-slate-900">Ready to explore!</h2>
+              <button id="btn-speak-welcome" type="button" class="px-2.5 py-1 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-extrabold">
+                &#128266; Listen
+              </button>
+            </div>
+            <p class="text-sm font-semibold text-slate-600 mt-0.5">Tap any glowing island on the map to play missions and earn stars &amp; coins!</p>
+            <div class="mt-2.5 flex items-center gap-3">
+              <div class="flex-1 h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="map-overall-bar" class="h-full bg-gradient-to-r from-sky-500 via-emerald-400 to-amber-400 transition-all duration-500" style="width:0%"></div>
+              </div>
+              <span id="map-overall-pct" class="text-xs sm:text-sm font-extrabold text-sky-800 shrink-0">0% Grade R</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adaptive Practice Booster Card -->
+        <div id="adaptive-card" class="game-card p-4 sm:p-5 md:w-80 bg-gradient-to-br from-amber-50 to-orange-50 border-amber-300 flex flex-col justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">&#10024;</span>
+            <h3 class="font-extrabold text-amber-900 text-base">Smart Practice Booster</h3>
+          </div>
+          <p id="adaptive-desc" class="text-xs sm:text-sm font-semibold text-amber-800">
+            Complete a mission to unlock personalised practice recommendations!
+          </p>
+          <button id="btn-launch-adaptive" type="button" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-sm">
+            &#9889; Play Recommended Mission
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Illustrated 5-World Map -->
+      <div class="game-card p-2 sm:p-3 overflow-hidden bg-sky-200/60 border-sky-300">
+        <div class="relative w-full rounded-2xl overflow-hidden shadow-inner">
+          <img src="assets/world-map.jpg"
+               alt="Grade R Five Worlds Adventure Map" class="w-full h-auto block select-none" />
+
+          <!-- 5 Interactive World Pins Positioned on the 5 Islands -->
+          <div id="map-pins-layer" class="absolute inset-0"></div>
+        </div>
+      </div>
+
+      <!-- Quick World Cards (Extra Touch-Friendly for Small Screens) -->
+      <div id="world-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- VIEW 3: WORLD MISSIONS SCREEN -->
+    <section id="view-world" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <button id="btn-back-to-map" type="button" class="px-4 py-2.5 rounded-full bg-white border-2 border-slate-300 hover:border-sky-500 font-extrabold text-slate-800 text-sm shadow-sm">
+          &larr; Back to World Map
+        </button>
+        <div id="world-header-pill" class="px-4 py-1.5 rounded-full font-extrabold text-sm text-white bg-sky-500">
+          World Progress
+        </div>
+      </div>
+
+      <div id="world-hero-banner" class="game-card p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="world-hero-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl bg-sky-100 shrink-0"></div>
+          <div>
+            <h2 id="world-hero-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></h2>
+            <p id="world-hero-sub" class="text-sm sm:text-base font-semibold text-slate-600"></p>
+          </div>
+        </div>
+        <button id="btn-speak-world" type="button" class="px-4 py-2.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold text-sm">
+          &#128266; Hear Guide
+        </button>
+      </div>
+
+      <div id="world-missions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 4: ACTIVE MISSION GAME STAGE -->
+    <section id="view-mission" class="hidden max-w-4xl mx-auto space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <button id="btn-exit-mission" type="button" class="px-4 py-2 rounded-full bg-white border-2 border-slate-300 hover:border-rose-400 font-extrabold text-slate-700 text-sm">
+          &larr; Exit Mission
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="mission-source-badge" class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-extrabold text-xs">CAPS Core</span>
+          <span id="mission-step-badge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs">Question 1 / 4</span>
+        </div>
+      </div>
+
+      <div class="game-card p-5 sm:p-7">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <p id="mission-world-tag" class="text-xs font-extrabold uppercase tracking-wider text-sky-600 mb-1"></p>
+            <h2 id="mission-prompt-text" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h2>
+          </div>
+          <button id="btn-speak-prompt" type="button" class="shrink-0 w-12 h-12 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-2xl flex items-center justify-center shadow-md" title="Read Aloud">
+            &#128266;
+          </button>
+        </div>
+
+        <!-- Dynamic Game Stage Content -->
+        <div id="mission-stage" class="min-h-[260px] flex flex-col justify-center"></div>
+
+        <!-- Feedback & Next Button -->
+        <div id="mission-feedback" class="hidden mt-5 p-4 rounded-2xl font-extrabold text-base flex items-center justify-between gap-3 flex-wrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: AVATAR STUDIO & REWARD SHOP -->
+    <section id="view-avatar" class="hidden space-y-5">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">My Explorer Studio &amp; Reward Shop</h2>
+        <button id="btn-avatar-back-map" type="button" class="px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm">
+          &larr; Back to Map
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Avatar Preview Card -->
+        <div class="game-card p-6 text-center flex flex-col items-center justify-between bg-gradient-to-b from-pink-50 to-white border-pink-300">
+          <div class="w-36 h-36 rounded-3xl bg-white border-4 border-pink-400 shadow-inner flex flex-col items-center justify-center relative my-3">
+            <span id="studio-hat" class="text-4xl absolute -top-5"></span>
+            <span id="studio-face" class="text-7xl">&#129409;</span>
+            <span id="studio-acc" class="text-3xl absolute -bottom-2 -right-2"></span>
+          </div>
+          <div class="w-full space-y-2 mt-2">
+            <label for="studio-name-input" class="block text-xs font-extrabold uppercase text-slate-500">Explorer Name</label>
+            <div class="flex gap-2">
+              <input id="studio-name-input" type="text" maxlength="24" class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-center" />
+              <button id="btn-save-name" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm">Save</button>
+            </div>
+          </div>
+          <div class="w-full mt-4 pt-4 border-t border-slate-200">
+            <p class="text-xs font-extrabold uppercase text-slate-500 mb-2">Earned Badges</p>
+            <div id="studio-badges-list" class="flex flex-wrap justify-center gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Character Picker & Unlockable Shop -->
+        <div class="lg:col-span-2 space-y-5">
+          <div class="game-card p-5">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-3">Choose Your Animal Friend</h3>
+            <div id="studio-char-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+          </div>
+
+          <div class="game-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold text-slate-900">Unlockable Hats &amp; Accessories</h3>
+              <span class="px-3 py-1 rounded-full bg-yellow-100 border border-yellow-400 text-yellow-900 font-extrabold text-sm">
+                &#129689; <span id="shop-coins">0</span> Coins
+              </span>
+            </div>
+            <div id="studio-shop-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: PASSWORD-PROTECTED PARENT / EDUCATOR DASHBOARD -->
+    <section id="view-parent" class="hidden space-y-5">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-slate-800 text-white text-xs font-extrabold uppercase">Educator &amp; Parent Portal</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Grade R Learning Analytics &amp; Curriculum Map</h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-download-csv" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+            &#128229; Download Progress Report (CSV)
+          </button>
+          <button id="btn-switch-child" type="button" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-sm">
+            &#128100; Switch / New Child
+          </button>
+          <button id="btn-exit-parent" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">
+            &larr; Return to Child Game
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="game-card p-4">
+          <p class="text-xs font-bold uppercase text-slate-500">Curriculum Completed</p>
+          <p id="kpi-completion" class="text-3xl font-extrabold text-sky-600 mt-1">0%</p>
+        </div>
+        <div class="game-card p-4">
+          <p class="text-xs font-bold uppercase text-slate-500">Objectives Mastered</p>
+          <p id="kpi-mastered" class="text-3xl font-extrabold text-emerald-600 mt-1">0 / 18</p>
+        </div>
+        <div class="game-card p-4">
+          <p class="text-xs font-bold uppercase text-slate-500">Activities Completed</p>
+          <p id="kpi-activities" class="text-3xl font-extrabold text-purple-600 mt-1">0</p>
+        </div>
+        <div class="game-card p-4">
+          <p class="text-xs font-bold uppercase text-slate-500">Total Stars</p>
+          <p id="kpi-stars" class="text-3xl font-extrabold text-amber-500 mt-1">0</p>
+        </div>
+        <div class="game-card p-4">
+          <p class="text-xs font-bold uppercase text-slate-500">Overall Accuracy</p>
+          <p id="kpi-accuracy" class="text-3xl font-extrabold text-pink-600 mt-1">—</p>
+        </div>
+      </div>
+
+      <!-- Charts Row (Fixed-Height Containers for Chart.js) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="game-card p-5">
+          <h3 class="text-lg font-extrabold text-slate-900 mb-3">Subject Mastery Breakdown</h3>
+          <div class="relative h-64">
+            <canvas id="chart-subjects"></canvas>
+          </div>
+        </div>
+        <div class="game-card p-5">
+          <h3 class="text-lg font-extrabold text-slate-900 mb-3">Session Accuracy &amp; Progress Over Time</h3>
+          <div class="relative h-64">
+            <canvas id="chart-timeline"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strengths & Areas Requiring Attention -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="game-card p-5 border-emerald-300 bg-emerald-50/40">
+          <h3 class="text-lg font-extrabold text-emerald-900 mb-2">&#127775; Strengths (Mastered Skills)</h3>
+          <p class="text-xs font-semibold text-emerald-800 mb-3">Skills demonstrated consistently (&ge;3 correct &amp; &ge;75% accuracy):</p>
+          <div id="parent-strengths-list" class="space-y-2"></div>
+        </div>
+        <div class="game-card p-5 border-amber-300 bg-amber-50/40">
+          <h3 class="text-lg font-extrabold text-amber-900 mb-2">&#127919; Areas Requiring Attention &amp; Recommendations</h3>
+          <p class="text-xs font-semibold text-amber-800 mb-3">Skills developing or needing extra support—launch targeted practice in one click:</p>
+          <div id="parent-attention-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Full PDF Curriculum Coverage Matrix -->
+      <div class="game-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Uploaded PDF Curriculum Coverage (15 Source Workbooks)</h3>
+            <p class="text-xs font-semibold text-slate-500">Every game mission links directly back to its source Grade R PDF learning objective.</p>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <select id="filter-subject" class="px-3 py-1.5 rounded-xl border-2 border-slate-300 text-sm font-bold bg-white">
+              <option value="ALL">All Subjects</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Literacy">Literacy</option>
+              <option value="Life Skills">Life Skills</option>
+            </select>
+            <select id="filter-status" class="px-3 py-1.5 rounded-xl border-2 border-slate-300 text-sm font-bold bg-white">
+              <option value="ALL">All Stages</option>
+              <option value="Mastered">Mastered</option>
+              <option value="Developing">Developing</option>
+              <option value="Not yet introduced">Not yet introduced</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="p-2.5 rounded-tl-xl">Objective &amp; Skill</th>
+                <th class="p-2.5">Source PDF</th>
+                <th class="p-2.5">Subject / Type</th>
+                <th class="p-2.5 text-center">Attempts</th>
+                <th class="p-2.5 text-center">Accuracy</th>
+                <th class="p-2.5 rounded-tr-xl text-center">Mastery Stage</th>
+              </tr>
+            </thead>
+            <tbody id="curriculum-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Add More PDFs / Custom Curriculum Content + PIN Settings -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="game-card p-5">
+          <h3 class="text-lg font-extrabold text-slate-900 mb-1">&#10133; Add New PDF / Curriculum Mission</h3>
+          <p class="text-xs font-semibold text-slate-500 mb-3">Expand the platform anytime with new worksheet topics or enrichment PDFs.</p>
+          <form id="add-curriculum-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="new-obj-title" required type="text" placeholder="Skill title (e.g. SA Coins R1–R5)" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-semibold" />
+              <input id="new-obj-pdf" required type="text" placeholder="Source PDF name" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-semibold" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select id="new-obj-world" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-bold bg-white">
+                <option value="world-1">World 1: Number Kingdom (Maths)</option>
+                <option value="world-2">World 2: Literacy Land (Literacy)</option>
+                <option value="world-3">World 3: Discovery Island (Life Skills)</option>
+                <option value="world-4">World 4: Creative Corner (Creative)</option>
+                <option value="world-5">World 5: Life Skills Village (Life Skills)</option>
+              </select>
+              <select id="new-obj-type" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-bold bg-white">
+                <option value="CAPS Core">CAPS Core</option>
+                <option value="Enrichment">Enrichment</option>
+              </select>
+            </div>
+            <input id="new-obj-q" required type="text" placeholder="Question prompt (e.g. Which coin is worth Five Rand?)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-semibold" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="new-obj-ans" required type="text" placeholder="Correct answer (e.g. R5)" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-semibold" />
+              <input id="new-obj-wrong" required type="text" placeholder="3 wrong options (comma-separated)" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-semibold" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">
+              Save Objective &amp; Add to Adventure Map
+            </button>
+          </form>
+        </div>
+
+        <div class="game-card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1">&#128272; Parent Security &amp; Data Controls</h3>
+            <p class="text-xs font-semibold text-slate-500 mb-4">Protect the Parent Dashboard with your own 4-digit PIN. All child data stays privately on this device.</p>
+            <div class="flex gap-2 mb-4">
+              <input id="new-pin-input" type="password" maxlength="4" pattern="[0-9]{4}" placeholder="New 4-digit PIN" class="px-3 py-2 rounded-xl border-2 border-slate-300 text-sm font-bold w-40" />
+              <button id="btn-change-pin" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">Update PIN</button>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-semibold text-slate-500">Need a fresh start for this profile?</span>
+            <button id="btn-reset-progress" type="button" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm">
+              Reset Child Progress
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Parent PIN Modal -->
+  <div id="pin-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="game-card p-6 max-w-sm w-full text-center">
+      <div class="text-4xl mb-2">&#128274;</div>
+      <h3 class="text-xl font-extrabold text-slate-900">Parent / Educator Access</h3>
+      <p class="text-xs font-semibold text-slate-500 mt-1 mb-4">Enter your 4-digit PIN to open Learning Analytics (Default PIN: <strong>1234</strong>).</p>
+      <input id="pin-entry-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+             class="w-40 mx-auto block text-center text-2xl tracking-widest font-extrabold px-4 py-2.5 rounded-2xl border-3 border-slate-300 focus:border-sky-500 focus:outline-none mb-2" />
+      <p id="pin-error-msg" class="text-xs font-bold text-rose-600 h-4 mb-3"></p>
+      <div class="flex gap-2 justify-center">
+        <button id="btn-pin-cancel" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button>
+        <button id="btn-pin-submit" type="button" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="game-card p-6 max-w-sm w-full text-center">
+      <div class="text-4xl mb-2">&#9888;&#65039;</div>
+      <h3 class="text-xl font-extrabold text-slate-900">Reset Progress?</h3>
+      <p class="text-sm font-semibold text-slate-600 mt-1 mb-5">This will clear stars, coins, and mastery records for the active child profile.</p>
+      <div class="flex gap-2 justify-center">
+        <button id="btn-reset-cancel" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Keep Progress</button>
+        <button id="btn-reset-confirm" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    /* ─────────────────────────────────────────────────────────────
+       1. CONSTANTS, AVATAR CATALOG & GROUNDED 15-PDF CURRICULUM DB
+    ───────────────────────────────────────────────────────────── */
+    const STORAGE_KEY = "lrg_grader_adventure_v1";
+
+    const CHARACTERS = [
+      { id: "lion", name: "Leo Lion", emoji: "🦁", bg: "bg-amber-100" },
+      { id: "bunny", name: "Bella Bunny", emoji: "🐰", bg: "bg-pink-100" },
+      { id: "owl", name: "Ollie Owl", emoji: "🦉", bg: "bg-purple-100" },
+      { id: "bear", name: "Bubu Bear", emoji: "🐻", bg: "bg-orange-100" },
+      { id: "fox", name: "Fifi Fox", emoji: "🦊", bg: "bg-rose-100" },
+      { id: "panda", name: "Pip Panda", emoji: "🐼", bg: "bg-emerald-100" },
+    ];
+
+    const SHOP_ITEMS = [
+      { id: "hat-crown", slot: "hat", name: "Gold Crown", emoji: "👑", cost: 20 },
+      { id: "hat-grad", slot: "hat", name: "Smart Cap", emoji: "🎓", cost: 30 },
+      { id: "hat-party", slot: "hat", name: "Party Hat", emoji: "🎉", cost: 15 },
+      { id: "hat-bow", slot: "hat", name: "Sparkle Bow", emoji: "🎀", cost: 15 },
+      { id: "acc-star", slot: "acc", name: "Magic Star", emoji: "🌟", cost: 20 },
+      { id: "acc-glasses", slot: "acc", name: "Cool Shades", emoji: "🕶️", cost: 25 },
+      { id: "acc-rocket", slot: "acc", name: "Mini Rocket", emoji: "🚀", cost: 35 },
+      { id: "acc-trophy", slot: "acc", name: "Super Trophy", emoji: "🏆", cost: 40 },
+    ];
+
+    const WORLDS = [
+      {
+        id: "world-1",
+        name: "Number Kingdom",
+        subject: "Mathematics",
+        icon: "🏰",
+        color: "#0EA5E9",
+        badgeBg: "bg-sky-500",
+        softBg: "bg-sky-50",
+        border: "border-sky-400",
+        pinX: "20%",
+        pinY: "33%",
+        desc: "Count treasures, crack patterns, skip-count to 100 & master telling time!",
+        voice: "Welcome to Number Kingdom! Let's count, spot patterns, and solve fun maths puzzles!",
+      },
+      {
+        id: "world-2",
+        name: "Literacy Land",
+        subject: "Literacy",
+        icon: "🌳",
+        color: "#10B981",
+        badgeBg: "bg-emerald-500",
+        softBg: "bg-emerald-50",
+        border: "border-emerald-400",
+        pinX: "50%",
+        pinY: "28%",
+        desc: "Explore phonics sounds a to z, rhymes, syllables & word families!",
+        voice: "Welcome to Literacy Land! Listen to letter sounds, rhymes, and build exciting words!",
+      },
+      {
+        id: "world-3",
+        name: "Discovery Island",
+        subject: "Life Skills",
+        icon: "🌈",
+        color: "#F59E0B",
+        badgeBg: "bg-amber-500",
+        softBg: "bg-amber-50",
+        border: "border-amber-400",
+        pinX: "80%",
+        pinY: "33%",
+        desc: "Investigate weather, seasons, transport, float-or-sink water & wild animals!",
+        voice: "Welcome to Discovery Island! Let's explore nature, weather, transport, and animals!",
+      },
+      {
+        id: "world-4",
+        name: "Creative Corner",
+        subject: "Life Skills",
+        icon: "🎨",
+        color: "#EC4899",
+        badgeBg: "bg-pink-500",
+        softBg: "bg-pink-50",
+        border: "border-pink-400",
+        pinX: "73%",
+        pinY: "72%",
+        desc: "Trace letters & shapes on the magic pad, colour freely & play musical patterns!",
+        voice: "Welcome to Creative Corner! Time to trace, draw, colour, and play music!",
+      },
+      {
+        id: "world-5",
+        name: "Life Skills Village",
+        subject: "Life Skills",
+        icon: "🏡",
+        color: "#8B5CF6",
+        badgeBg: "bg-purple-500",
+        softBg: "bg-purple-50",
+        border: "border-purple-400",
+        pinX: "30%",
+        pinY: "72%",
+        desc: "Learn days of the week, staying safe, family, healthy habits & community helpers!",
+        voice: "Welcome to Life Skills Village! Let's learn about safety, healthy habits, and our community!",
+      },
+    ];
+
+    /* Grounded Curriculum Objectives Extracted from All 15 Uploaded PDFs */
+    const DEFAULT_OBJECTIVES = [
+      // WORLD 1: NUMBER KINGDOM (Maths Books 1-4 + Enrichment Extension & Tell Time)
+      {
+        id: "M-T1-01",
+        worldId: "world-1",
+        subject: "Mathematics",
+        term: "Term 1",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Maths_Book1_CAPS_Term1.pdf",
+        title: "Counting Treasures (1 to 5)",
+        icon: "🍎",
+        engine: "count",
+        questions: [
+          { prompt: "Tap each apple to count them! How many apples are there?", item: "🍎", count: 4, options: ["3", "4", "5", "2"], answer: "4" },
+          { prompt: "Tap each star to count! How many stars do you see?", item: "⭐", count: 3, options: ["2", "3", "4", "5"], answer: "3" },
+          { prompt: "Count all the butterflies! How many are there?", item: "🦋", count: 5, options: ["3", "4", "5", "1"], answer: "5" },
+          { prompt: "Tap the sunny flowers to count them!", item: "🌻", count: 2, options: ["1", "2", "3", "4"], answer: "2" },
+        ],
+      },
+      {
+        id: "M-T1-02",
+        worldId: "world-1",
+        subject: "Mathematics",
+        term: "Term 1",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Maths_Book1_CAPS_Term1.pdf",
+        title: "Magic Shapes & Patterns",
+        icon: "🔷",
+        engine: "pattern",
+        questions: [
+          { prompt: "What shape comes NEXT in the pattern?", seq: ["🔴", "🔵", "🔴", "🔵", "?"], options: ["🔴", "🔵", "🟢", "🟡"], answer: "🔴" },
+          { prompt: "Complete the castle pattern! What comes next?", seq: ["⭐", "⭐", "🌙", "⭐", "⭐", "?"], options: ["⭐", "🌙", "☀️", "☁️"], answer: "🌙" },
+          { prompt: "Which shape has 3 straight sides?", seq: ["🔺", "🟦", "⚪"], options: ["🔺 Triangle", "🟦 Square", "⚪ Circle", "⭐ Star"], answer: "🔺 Triangle" },
+          { prompt: "What comes next in this fruit pattern?", seq: ["🍌", "🍓", "🍌", "🍓", "?"], options: ["🍓", "🍇", "🍌", "🍎"], answer: "🍌" },
+        ],
+      },
+      {
+        id: "M-T2-01",
+        worldId: "world-1",
+        subject: "Mathematics",
+        term: "Term 2",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Maths_Book2_CAPS_Term2.pdf",
+        title: "Ten-Frame Counting (1 to 7)",
+        icon: "🔟",
+        engine: "count",
+        questions: [
+          { prompt: "Count the frogs on the log! How many frogs?", item: "🐸", count: 6, options: ["5", "6", "7", "4"], answer: "6" },
+          { prompt: "Count the cupcakes! How many cupcakes?", item: "🧁", count: 7, options: ["5", "6", "7", "8"], answer: "7" },
+          { prompt: "Which number comes right AFTER 5?", item: "🔢", count: 1, options: ["4", "6", "7", "3"], answer: "6", hideCountGrid: true },
+          { prompt: "Which number is BIGGER: 7 or 4?", item: "⚖️", count: 1, options: ["7", "4", "Both equal", "2"], answer: "7", hideCountGrid: true },
+        ],
+      },
+      {
+        id: "M-T3-01",
+        worldId: "world-1",
+        subject: "Mathematics",
+        term: "Term 3",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Maths_Book3_CAPS_Term3.pdf",
+        title: "Numbers to 9 & Ordinals (1st–5th)",
+        icon: "🏁",
+        engine: "quiz",
+        questions: [
+          { prompt: "Count carefully: 5, 6, 7, ___, 9. What number is missing?", visual: "5  6  7  ❓  9", options: ["6", "8", "9", "10"], answer: "8" },
+          { prompt: "Animals are in a race! 🦁 🐰 🐸 🐻. Who is 1st (first) in line?", visual: "1st ➔ 🦁  🐰  🐸  🐻", options: ["🦁 Lion", "🐰 Bunny", "🐸 Frog", "🐻 Bear"], answer: "🦁 Lion" },
+          { prompt: "Look at the race line: 🦁 🐰 🐸 🐻. Who is 3rd (third)?", visual: "🦁  🐰  🐸  🐻", options: ["🦁 Lion", "🐰 Bunny", "🐸 Frog", "🐻 Bear"], answer: "🐸 Frog" },
+          { prompt: "How many dots make 9?", visual: "🔵🔵🔵🔵🔵  +  🔵🔵🔵🔵", options: ["7", "8", "9", "10"], answer: "9" },
+        ],
+      },
+      {
+        id: "M-T4-01",
+        worldId: "world-1",
+        subject: "Mathematics",
+        term: "Term 4",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Maths_Book4_CAPS_Term4_Grade1Ready.pdf",
+        title: "Grade 1 Ready Sums (0 to 10)",
+        icon: "➕",
+        engine: "quiz",
+        questions: [
+          { prompt: "3 apples plus 2 more apples makes how many?", visual: "🍎🍎🍎  +  🍎🍎  =  ❓", options: ["4", "5", "6", "3"], answer: "5" },
+          { prompt: "You have 6 balloons and 2 pop! How many are left?", visual: "🎈🎈🎈🎈🎈🎈  −  2  =  ❓", options: ["3", "4", "5", "8"], answer: "4" },
+          { prompt: "5 stars plus 5 stars makes a full ten-frame! How many?", visual: "⭐⭐⭐⭐⭐  +  ⭐⭐⭐⭐⭐  =  ❓", options: ["8", "9", "10", "7"], answer: "10" },
+          { prompt: "Which word matches the number 4?", visual: "4️⃣", options: ["two", "three", "four", "five"], answer: "four" },
+        ],
+      },
+      {
+        id: "M-EN-01",
+        worldId: "world-1",
+        subject: "Mathematics",
+        term: "Extension",
+        type: "Enrichment",
+        sourcePdf: "LearnReadGrow_Maths_Extension_Mastery_100Chart_NumberLines.pdf",
+        title: "Superstar 2s, 10s, Odd/Even & > <",
+        icon: "🚀",
+        engine: "sort",
+        questions: [
+          { prompt: "Sort each number into ODD or EVEN! (Remember: check the last digit!)", leftLabel: "ODD (1,3,5,7,9)", rightLabel: "EVEN (0,2,4,6,8)", items: [{ text: "14", side: "right" }, { text: "27", side: "left" }, { text: "40", side: "right" }, { text: "33", side: "left" }] },
+          { prompt: "Skip-count in 2s! What comes next: 12, 14, 16, ___?", engineOverride: "quiz", visual: "12  ➔  14  ➔  16  ➔  ❓", options: ["17", "18", "20", "15"], answer: "18" },
+          { prompt: "Which sign goes in the middle: 37  ___  73?", engineOverride: "quiz", visual: "37   ❓   73", options: ["< (less than)", "> (greater than)", "= (equal)"], answer: "< (less than)" },
+          { prompt: "Number line jump! Start at 14 and jump +6 forward. Where do you land?", engineOverride: "quiz", visual: "14  +  6  =  ❓", options: ["19", "20", "21", "18"], answer: "20" },
+        ],
+      },
+      {
+        id: "M-EN-02",
+        worldId: "world-1",
+        subject: "Mathematics",
+        term: "Extension",
+        type: "Enrichment",
+        sourcePdf: "LearnReadGrow_How_To_Tell_Time_Workbook.pdf",
+        title: "Clock Master Challenge",
+        icon: "⏰",
+        engine: "clock",
+        questions: [
+          { prompt: "Look at the SHORT pink hand and LONG blue hand! What time is it?", h: 3, m: 0, options: ["3:00 (3 o'clock)", "12:00 (12 o'clock)", "3:30 (Half past 3)", "6:00 (6 o'clock)"], answer: "3:00 (3 o'clock)" },
+          { prompt: "Remember the Room Rule! What time does this clock show?", h: 7, m: 30, options: ["7:00", "7:30 (Half past 7)", "8:30 (Half past 8)", "6:30"], answer: "7:30 (Half past 7)" },
+          { prompt: "The blue hand points to 3 (:15). What time is it?", h: 2, m: 15, options: ["2:15 (Quarter past 2)", "3:15", "2:45", "2:30"], answer: "2:15 (Quarter past 2)" },
+          { prompt: "Count in 5s! What time does this clock show?", h: 5, m: 10, options: ["5:05", "5:10", "5:15", "2:25"], answer: "5:10" },
+        ],
+      },
+
+      // WORLD 2: LITERACY LAND (Literacy Books 1-4 + Word Families)
+      {
+        id: "L-T1-01",
+        worldId: "world-2",
+        subject: "Literacy",
+        term: "Term 1",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Literacy_Book1_CAPS_Term1.pdf",
+        title: "Rhyming Ears & Sounds (s, a, t, i, p, n)",
+        icon: "👂",
+        engine: "quiz",
+        questions: [
+          { prompt: "Which word RHYMES with CAT?", visual: "🐱 cat", options: ["🎩 hat", "🐶 dog", "☀️ sun", "🐟 fish"], answer: "🎩 hat" },
+          { prompt: "Listen! Which picture starts with the sound 's'?", visual: "s", options: ["☀️ sun", "🍎 apple", "🐯 tiger", "🐷 pig"], answer: "☀️ sun" },
+          { prompt: "Clap the beats (syllables) in EL-E-PHANT! How many claps?", visual: "🐘 elephant", options: ["1 clap", "2 claps", "3 claps", "4 claps"], answer: "3 claps" },
+          { prompt: "Which picture starts with the sound 'a'?", visual: "a", options: ["🍎 apple", "🐢 turtle", "🐧 penguin", "👃 nose"], answer: "🍎 apple" },
+        ],
+      },
+      {
+        id: "L-T2-01",
+        worldId: "world-2",
+        subject: "Literacy",
+        term: "Term 2",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Literacy_Book2_CAPS_Term2.pdf",
+        title: "Phonics Forest (c, k, e, h, r, m, d)",
+        icon: "🌿",
+        engine: "quiz",
+        questions: [
+          { prompt: "Which picture starts with the sound 'e'?", visual: "e", options: ["🥚 egg", "🎩 hat", "🌧️ rain", "🐶 dog"], answer: "🥚 egg" },
+          { prompt: "Which letter makes the first sound in 'moon'?", visual: "🌙 _oon", options: ["m", "r", "h", "d"], answer: "m" },
+          { prompt: "Which picture starts with the sound 'r'?", visual: "r", options: ["🌈 rainbow", "🐱 cat", "🦆 duck", "🔑 key"], answer: "🌈 rainbow" },
+          { prompt: "Which letter makes the first sound in 'dog'?", visual: "🐶 _og", options: ["c", "d", "h", "k"], answer: "d" },
+        ],
+      },
+      {
+        id: "L-T3-01",
+        worldId: "world-2",
+        subject: "Literacy",
+        term: "Term 3",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Literacy_Book3_CAPS_Term3.pdf",
+        title: "Sound Safari (g, o, u, l, f, b)",
+        icon: "🦁",
+        engine: "quiz",
+        questions: [
+          { prompt: "Which picture starts with the sound 'g'?", visual: "g", options: ["🐐 goat", "🦁 lion", "🍊 orange", "☂️ umbrella"], answer: "🐐 goat" },
+          { prompt: "Which letter starts the word 'umbrella'?", visual: "☂️ _mbrella", options: ["o", "u", "f", "b"], answer: "u" },
+          { prompt: "Which picture starts with the sound 'l'?", visual: "l", options: ["🦁 lion", "🐸 frog", "🍌 banana", "🍊 orange"], answer: "🦁 lion" },
+          { prompt: "Which picture starts with the sound 'f'?", visual: "f", options: ["🐟 fish", "🐐 goat", "🐻 bear", "☂️ umbrella"], answer: "🐟 fish" },
+        ],
+      },
+      {
+        id: "L-T4-01",
+        worldId: "world-2",
+        subject: "Literacy",
+        term: "Term 4",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Literacy_Book4_CAPS_Term4_Grade1Ready.pdf",
+        title: "Alphabet Explorer (j, v, w, x, y, z, q)",
+        icon: "📚",
+        engine: "quiz",
+        questions: [
+          { prompt: "Which picture starts with the sound 'z'?", visual: "z", options: ["🦓 zebra", "🚐 van", "🕸️ web", "👑 queen"], answer: "🦓 zebra" },
+          { prompt: "Which picture starts with 'w'?", visual: "w", options: ["🕸️ web", "🍓 jam", "📦 box", "🧶 yarn"], answer: "🕸️ web" },
+          { prompt: "Which letter comes next in the alphabet: a, b, c, ___?", visual: "a  b  c  ❓", options: ["d", "e", "f", "g"], answer: "d" },
+          { prompt: "Blend the sounds together: s - u - n. What word is it?", visual: "s + u + n", options: ["☀️ sun", "🐱 cat", "🐶 dog", "🎩 hat"], answer: "☀️ sun" },
+        ],
+      },
+      {
+        id: "L-EN-01",
+        worldId: "world-2",
+        subject: "Literacy",
+        term: "Sight Words",
+        type: "Enrichment",
+        sourcePdf: "LearnReadGrow_WordFamilies_SightWords_Flashcards.pdf",
+        title: "Word Family Builder (-at, -an, -ap, -all)",
+        icon: "🧩",
+        engine: "wordbuilder",
+        questions: [
+          { prompt: "Build the word MAT! Tap the first letter to join '-at'.", emoji: "🧘", rime: "at", choices: ["m", "c", "s", "p"], answer: "m", fullWord: "mat" },
+          { prompt: "Build the word PAN! Tap the first letter to join '-an'.", emoji: "🍳", rime: "an", choices: ["f", "p", "v", "m"], answer: "p", fullWord: "pan" },
+          { prompt: "Build the word CAP! Tap the first letter to join '-ap'.", emoji: "🧢", rime: "ap", choices: ["c", "m", "n", "t"], answer: "c", fullWord: "cap" },
+          { prompt: "Build the word BALL! Tap the first letter to join '-all'.", emoji: "⚽", rime: "all", choices: ["t", "w", "b", "f"], answer: "b", fullWord: "ball" },
+        ],
+      },
+
+      // WORLD 3: DISCOVERY ISLAND (Life Skills Beginning Knowledge)
+      {
+        id: "D-T2-01",
+        worldId: "world-3",
+        subject: "Life Skills",
+        term: "Term 2",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_LifeSkills_Book2_CAPS_Term2.pdf",
+        title: "Weather Watchers & Sky",
+        icon: "🌦️",
+        engine: "quiz",
+        questions: [
+          { prompt: "It is pouring with rain outside! What should you take with you?", visual: "🌧️", options: ["☂️ Umbrella", "🕶️ Sunglasses", "🩳 Swim shorts", "🍦 Ice cream"], answer: "☂️ Umbrella" },
+          { prompt: "What shines brightly in the daytime sky to keep us warm?", visual: "🌤️", options: ["☀️ The Sun", "🌙 The Moon", "⭐ Tiny Stars", "❄️ Snow"], answer: "☀️ The Sun" },
+          { prompt: "When the sun shines while it rains, what colourful arch appears?", visual: "☀️ + 🌧️", options: ["🌈 A Rainbow", "⚡ Lightning", "🌪️ Wind", "❄️ Hail"], answer: "🌈 A Rainbow" },
+          { prompt: "What should you wear on a chilly, windy winter morning?", visual: "🌬️", options: ["🧥 Warm Jacket", "🩱 Swimsuit", "🩴 Flip-flops", "🩳 Shorts"], answer: "🧥 Warm Jacket" },
+        ],
+      },
+      {
+        id: "D-T3-01",
+        worldId: "world-3",
+        subject: "Life Skills",
+        term: "Term 3",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_LifeSkills_Book3_CAPS_Term3.pdf",
+        title: "Transport & Float-or-Sink Water",
+        icon: "⛵",
+        engine: "sort",
+        questions: [
+          { prompt: "Sort these! Does it FLOAT on water or SINK to the bottom?", leftLabel: "FLOATS 🌊", rightLabel: "SINKS ⬇️", items: [{ text: "🦆 Rubber Duck", side: "left" }, { text: "🪨 Heavy Rock", side: "right" }, { text: "🍃 Leaf", side: "left" }, { text: "🔑 Metal Key", side: "right" }] },
+          { prompt: "Sort the transport! Does it travel in the AIR or on LAND?", leftLabel: "IN THE AIR ☁️", rightLabel: "ON LAND 🛣️", items: [{ text: "✈️ Aeroplane", side: "left" }, { text: "🚌 Bus", side: "right" }, { text: "🚁 Helicopter", side: "left" }, { text: "🚂 Train", side: "right" }] },
+          { prompt: "How can we SAVE water at home?", engineOverride: "quiz", visual: "💧", options: ["Turn off the tap while brushing teeth", "Leave the hose running", "Take a 2-hour bath", "Splash water on the floor"], answer: "Turn off the tap while brushing teeth" },
+        ],
+      },
+      {
+        id: "D-T4-01",
+        worldId: "world-3",
+        subject: "Life Skills",
+        term: "Term 4",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_LifeSkills_Book4_CAPS_Term4_Grade1Ready.pdf",
+        title: "Spring, Birds, Reptiles & Dinosaurs",
+        icon: "🦕",
+        engine: "quiz",
+        questions: [
+          { prompt: "Which season brings blooming flowers and baby birds?", visual: "🌸🐣", options: ["Spring", "Winter", "Midnight", "Storm"], answer: "Spring" },
+          { prompt: "What covers a bird's body to help it fly and stay warm?", visual: "🦜", options: ["Feathers", "Scales", "Fur", "Shells"], answer: "Feathers" },
+          { prompt: "Which animal is a REPTILE with scaly skin?", visual: "🦎", options: ["🐊 Crocodile", "🐶 Puppy", "🦜 Parrot", "🐝 Bee"], answer: "🐊 Crocodile" },
+          { prompt: "Dinosaurs lived on Earth...", visual: "🦕", options: ["A very long time ago", "Last Tuesday", "Inside our fridge", "In the shopping mall"], answer: "A very long time ago" },
+        ],
+      },
+
+      // WORLD 4: CREATIVE CORNER (Fine Motor Tracing + Colours & Musical Patterns)
+      {
+        id: "C-T1-01",
+        worldId: "world-4",
+        subject: "Life Skills",
+        term: "Term 1",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_Literacy_Book1_CAPS_Term1.pdf",
+        title: "Magic Tracing Pad (Lines, Letters & Shapes)",
+        icon: "✏️",
+        engine: "trace",
+        questions: [
+          { prompt: "Use your finger or mouse to trace the letter 'a' in your favourite crayon colour!", guide: "a", hint: "Start at the top, curve around, up and straight down!" },
+          { prompt: "Trace the happy triangle shape!", guide: "△", hint: "Three neat straight lines!" },
+          { prompt: "Trace the number '5' carefully!", guide: "5", hint: "Down, big tummy, and a hat on top!" },
+        ],
+      },
+      {
+        id: "C-T2-01",
+        worldId: "world-4",
+        subject: "Life Skills",
+        term: "Term 2",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_LifeSkills_Book1_CAPS_Term1.pdf",
+        title: "Rainbow Xylophone Music Maker",
+        icon: "🎵",
+        engine: "music",
+        questions: [
+          { prompt: "Listen to the 3-note rainbow song, then tap the matching colourful keys!", seq: [0, 2, 4] },
+          { prompt: "Now play this cheerful 4-note tune!", seq: [0, 1, 2, 0] },
+          { prompt: "Final musical challenge — copy this melody!", seq: [4, 3, 2, 1] },
+        ],
+      },
+
+      // WORLD 5: LIFE SKILLS VILLAGE (Personal & Social Well-being)
+      {
+        id: "V-T1-01",
+        worldId: "world-5",
+        subject: "Life Skills",
+        term: "Term 1",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_LifeSkills_Book1_CAPS_Term1.pdf",
+        title: "Days of the Week & Book Care",
+        icon: "📅",
+        engine: "quiz",
+        questions: [
+          { prompt: "What day comes right AFTER Monday?", visual: "Monday ➔ ❓", options: ["Tuesday", "Friday", "Sunday", "Thursday"], answer: "Tuesday" },
+          { prompt: "How do we take good care of our storybooks?", visual: "📖", options: ["Turn pages gently with clean hands", "Draw on the pages", "Leave them in the rain", "Stand on them"], answer: "Turn pages gently with clean hands" },
+          { prompt: "Which two days are the weekend?", visual: "🎉", options: ["Saturday & Sunday", "Monday & Tuesday", "Wednesday & Thursday", "Tuesday & Friday"], answer: "Saturday & Sunday" },
+          { prompt: "When a friend is feeling sad, what is a kind thing to do?", visual: "💛", options: ["Ask if they are okay and share a smile", "Laugh at them", "Take their toy", "Walk away"], answer: "Ask if they are okay and share a smile" },
+        ],
+      },
+      {
+        id: "V-T2-01",
+        worldId: "world-5",
+        subject: "Life Skills",
+        term: "Term 2",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_LifeSkills_Book2_CAPS_Term2.pdf",
+        title: "Staying Safe at Home & on the Road",
+        icon: "🚦",
+        engine: "sort",
+        questions: [
+          { prompt: "Sort each choice! Is it SAFE or UNSAFE?", leftLabel: "SAFE ✅", rightLabel: "UNSAFE ⚠️", items: [{ text: "Holding a grown-up's hand crossing the road", side: "left" }, { text: "Touching a hot stove", side: "right" }, { text: "Wearing your seatbelt", side: "left" }, { text: "Playing with matches", side: "right" }] },
+          { prompt: "What does a RED traffic robot light mean?", engineOverride: "quiz", visual: "🚦", options: ["STOP and wait", "Run across fast", "Close your eyes", "Jump up and down"], answer: "STOP and wait" },
+          { prompt: "Before crossing a street, what should you always do?", engineOverride: "quiz", visual: "👀", options: ["Stop, look right, left, and right again", "Run without looking", "Look only at your shoes", "Play with a ball"], answer: "Stop, look right, left, and right again" },
+        ],
+      },
+      {
+        id: "V-T3-01",
+        worldId: "world-5",
+        subject: "Life Skills",
+        term: "Term 3",
+        type: "CAPS Core",
+        sourcePdf: "LearnReadGrow_GradeR_LifeSkills_Book3_CAPS_Term3.pdf",
+        title: "Community Helpers & Healthy Habits",
+        icon: "🚒",
+        engine: "quiz",
+        questions: [
+          { prompt: "Who helps put out fires and rescues people in emergencies?", visual: "🔥🚒", options: ["👩‍🚒 Firefighter", "👨‍🍳 Baker", "🎸 Musician", "🎨 Painter"], answer: "👩‍🚒 Firefighter" },
+          { prompt: "Who checks your teeth to keep your smile healthy and bright?", visual: "🦷✨", options: ["👩‍⚕️ Dentist", "✈️ Pilot", "🚜 Farmer", "📬 Postman"], answer: "👩‍⚕️ Dentist" },
+          { prompt: "Which snack gives your body healthy energy to grow strong?", visual: "🥗", options: ["🍎 Apple & yoghurt", "🍬 Only sweets all day", "🥤 Fizzy soda for breakfast", "🍟 Only chips"], answer: "🍎 Apple & yoghurt" },
+          { prompt: "When should we wash our hands with soap and water?", visual: "🧼", options: ["Before eating & after using the toilet", "Only once a year", "Never", "Only on birthdays"], answer: "Before eating & after using the toilet" },
+        ],
+      },
+    ];
+
+    /* ─────────────────────────────────────────────────────────────
+       2. PERSISTENT STATE & PROFILE MANAGEMENT
+    ───────────────────────────────────────────────────────────── */
+    let appData = {
+      pin: "1234",
+      activeProfileId: null,
+      profiles: [],
+      customObjectives: [],
+    };
+
+    let soundOn = true;
+    let musicOn = false;
+    let musicTimer = null;
+    let currentView = "welcome";
+    let activeWorldId = null;
+    let activeMission = null; // { objective, qIndex, stepCorrect, sortRemaining, traceStrokes, musicStep }
+    let charts = { subjects: null, timeline: null };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = {
+            pin: parsed.pin || "1234",
+            activeProfileId: parsed.activeProfileId || null,
+            profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
+            customObjectives: Array.isArray(parsed.customObjectives) ? parsed.customObjectives : [],
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (_) {}
+    }
+
+    function getAllObjectives() {
+      return [...DEFAULT_OBJECTIVES, ...appData.customObjectives];
+    }
+
+    function getActiveProfile() {
+      return appData.profiles.find((p) => p.id === appData.activeProfileId) || null;
+    }
+
+    function createProfile(name, charId) {
+      const p = {
+        id: "child_" + Date.now(),
+        name: name.trim() || "Explorer",
+        charId: charId || "lion",
+        hat: "",
+        acc: "",
+        unlocked: [],
+        stars: 0,
+        coins: 10, // Starter welcome coins!
+        badges: ["First Explorer"],
+        activitiesCompleted: 0,
+        objectives: {}, // { [objId]: { attempts, correct, incorrect, lastPlayed } }
+        sessions: [], // [{ date, accuracy }]
+      };
+      appData.profiles.push(p);
+      appData.activeProfileId = p.id;
+      saveData();
+      return p;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       3. INTELLIGENT 3-STAGE MASTERY & ADAPTIVE ENGINE
+    ───────────────────────────────────────────────────────────── */
+    function getMasteryInfo(profile, objId) {
+      const rec = (profile && profile.objectives && profile.objectives[objId]) || { attempts: 0, correct: 0, incorrect: 0 };
+      if (rec.attempts === 0) {
+        return { stage: "Not yet introduced", accuracy: null, needsPractice: false, ...rec };
+      }
+      const acc = Math.round((rec.correct / rec.attempts) * 100);
+      const isMastered = rec.correct >= 3 && acc >= 75;
+      const stage = isMastered ? "Mastered" : "Developing";
+      const needsPractice = !isMastered && (rec.incorrect >= 2 || (rec.attempts >= 2 && acc < 65));
+      return { stage, accuracy: acc, needsPractice, ...rec };
+    }
+
+    function recordAnswer(objId, isCorrect) {
+      const p = getActiveProfile();
+      if (!p) return;
+      if (!p.objectives[objId]) p.objectives[objId] = { attempts: 0, correct: 0, incorrect: 0, lastPlayed: "" };
+      const rec = p.objectives[objId];
+      rec.attempts += 1;
+      if (isCorrect) rec.correct += 1;
+      else rec.incorrect += 1;
+      rec.lastPlayed = new Date().toISOString();
+
+      // Track daily session accuracy for timeline chart
+      const today = new Date().toLocaleDateString("en-ZA", { day: "2-digit", month: "short" });
+      let sEntry = p.sessions.find((s) => s.date === today);
+      if (!sEntry) {
+        sEntry = { date: today, correct: 0, total: 0 };
+        p.sessions.push(sEntry);
+        if (p.sessions.length > 10) p.sessions.shift();
+      }
+      sEntry.total += 1;
+      if (isCorrect) sEntry.correct += 1;
+
+      saveData();
+    }
+
+    function getAdaptiveRecommendation(profile) {
+      const all = getAllObjectives();
+      if (!profile) return all[0];
+      // Priority 1: Struggling skills (needsPractice)
+      const struggling = all.filter((o) => getMasteryInfo(profile, o.id).needsPractice);
+      if (struggling.length > 0) {
+        return { obj: struggling[0], reason: `Let's strengthen "${struggling[0].title}" with a quick practice boost!` };
+      }
+      // Priority 2: Developing skills
+      const developing = all.filter((o) => getMasteryInfo(profile, o.id).stage === "Developing");
+      if (developing.length > 0) {
+        return { obj: developing[0], reason: `Almost mastered! Play "${developing[0].title}" again to earn your Mastery Star!` };
+      }
+      // Priority 3: Next not-yet-introduced skill
+      const nextNew = all.find((o) => getMasteryInfo(profile, o.id).stage === "Not yet introduced");
+      if (nextNew) {
+        return { obj: nextNew, reason: `Next up on your Grade R journey: "${nextNew.title}"!` };
+      }
+      return { obj: all[0], reason: "You mastered every skill! Replay any mission for bonus coins!" };
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       4. AUDIO, VOICE (SPEECH SYNTHESIS) & CONFETTI
+    ───────────────────────────────────────────────────────────── */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playChime(freqs, dur = 0.14) {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + idx * 0.085);
+          g.gain.setValueAtTime(0.12, now + idx * 0.085);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.085 + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + idx * 0.085);
+          osc.stop(now + idx * 0.085 + dur);
+        });
+      } catch (_) {}
+    }
+
+    const sfxWin = () => playChime([523.25, 659.25, 783.99, 1046.5], 0.22);
+    const sfxGood = () => playChime([523.25, 659.25], 0.15);
+    const sfxGentleTry = () => playChime([310, 270], 0.14);
+    const sfxTap = () => playChime([587.33], 0.06);
+
+    function speakText(text) {
+      if (!soundOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text).replace(/<[^>]+>/g, "").replace(/[^\w\s',.?!:-]/g, " ");
+        const u = new SpeechSynthesisUtterance(clean);
+        u.rate = 0.92;
+        u.pitch = 1.08;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function toggleBackgroundMusic() {
+      musicOn = !musicOn;
+      const btn = document.getElementById("btn-music");
+      btn.classList.toggle("bg-emerald-200", musicOn);
+      btn.classList.toggle("border-emerald-500", musicOn);
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (musicOn) {
+        const melody = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 392.0, 261.63];
+        let step = 0;
+        const playNote = () => {
+          if (!musicOn) return;
+          try {
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(melody[step % melody.length], ctx.currentTime);
+            g.gain.setValueAtTime(0.035, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.58);
+            step++;
+          } catch (_) {}
+        };
+        playNote();
+        musicTimer = setInterval(playNote, 750);
+        showToast("🎵 Gentle adventure music ON!");
+      } else {
+        showToast("🎵 Background music OFF");
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const el = document.createElement("div");
+      el.className = "toast-enter px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-lg";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function fireConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const cols = ["#0EA5E9", "#EC4899", "#10B981", "#F59E0B", "#8B5CF6"];
+      const parts = Array.from({ length: 70 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.3,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 10 - 3,
+        s: 6 + Math.random() * 6,
+        c: cols[Math.floor(Math.random() * cols.length)],
+        r: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+      }));
+      let f = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.r += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.r * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+          ctx.restore();
+        });
+        f++;
+        if (f < 75) requestAnimationFrame(loop);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       5. VIEW ROUTER & HUD UPDATES
+    ───────────────────────────────────────────────────────────── */
+    function switchView(viewName) {
+      currentView = viewName;
+      ["welcome", "map", "world", "mission", "avatar", "parent"].forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle("hidden", v !== viewName);
+      });
+      updateHUD();
+      if (viewName === "welcome") renderWelcome();
+      if (viewName === "map") renderMap();
+      if (viewName === "world") renderWorldView();
+      if (viewName === "avatar") renderAvatarStudio();
+      if (viewName === "parent") renderParentDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHUD() {
+      const p = getActiveProfile();
+      const ch = p ? CHARACTERS.find((c) => c.id === p.charId) || CHARACTERS[0] : CHARACTERS[0];
+      document.getElementById("header-child-tagline").textContent = p ? `${p.name}'s Grade R Journey` : "Welcome, Explorer!";
+      document.getElementById("nav-avatar-emoji").textContent = ch.emoji;
+      document.getElementById("hud-stars").textContent = p ? p.stars : 0;
+      document.getElementById("hud-coins").textContent = p ? p.coins : 0;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       6. WELCOME / PROFILE CREATION
+    ───────────────────────────────────────────────────────────── */
+    let selectedWelcomeChar = "lion";
+
+    function renderWelcome() {
+      const grid = document.getElementById("welcome-char-grid");
+      grid.innerHTML = "";
+      CHARACTERS.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = selectedWelcomeChar === c.id;
+        btn.className = `p-3 rounded-2xl border-3 flex flex-col items-center gap-1 transition ${active ? "border-sky-500 bg-sky-50 scale-105 shadow-md" : "border-slate-200 bg-white hover:border-sky-300"}`;
+        btn.innerHTML = `<span class="text-4xl">${c.emoji}</span><span class="text-xs font-extrabold text-slate-700">${c.name.split(" ")[0]}</span>`;
+        btn.addEventListener("click", () => {
+          selectedWelcomeChar = c.id;
+          sfxTap();
+          renderWelcome();
+        });
+        grid.appendChild(btn);
+      });
+
+      const wrap = document.getElementById("existing-profiles-wrap");
+      const list = document.getElementById("existing-profiles-list");
+      if (appData.profiles.length > 0) {
+        wrap.classList.remove("hidden");
+        list.innerHTML = "";
+        appData.profiles.forEach((p) => {
+          const ch = CHARACTERS.find((c) => c.id === p.charId) || CHARACTERS[0];
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "px-4 py-2 rounded-full bg-white border-2 border-sky-300 hover:bg-sky-50 font-extrabold text-sm flex items-center gap-2";
+          b.innerHTML = `<span>${ch.emoji}</span><span>${p.name}</span><span class="text-amber-600">⭐ ${p.stars}</span>`;
+          b.addEventListener("click", () => {
+            appData.activeProfileId = p.id;
+            saveData();
+            sfxGood();
+            switchView("map");
+          });
+          list.appendChild(b);
+        });
+      } else {
+        wrap.classList.add("hidden");
+      }
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       7. ILLUSTRATED ADVENTURE WORLD MAP
+    ───────────────────────────────────────────────────────────── */
+    function renderMap() {
+      const p = getActiveProfile();
+      if (!p) { switchView("welcome"); return; }
+
+      const ch = CHARACTERS.find((c) => c.id === p.charId) || CHARACTERS[0];
+      const hatObj = SHOP_ITEMS.find((i) => i.id === p.hat);
+      const accObj = SHOP_ITEMS.find((i) => i.id === p.acc);
+      document.getElementById("map-avatar-face").textContent = ch.emoji;
+      document.getElementById("map-avatar-hat").textContent = hatObj ? hatObj.emoji : "";
+      document.getElementById("map-avatar-acc").textContent = accObj ? accObj.emoji : "";
+      document.getElementById("map-greeting").textContent = `Hi ${p.name}! Where shall we explore?`;
+
+      const allObj = getAllObjectives();
+      const masteredCount = allObj.filter((o) => getMasteryInfo(p, o.id).stage === "Mastered").length;
+      const pct = allObj.length ? Math.round((masteredCount / allObj.length) * 100) : 0;
+      document.getElementById("map-overall-bar").style.width = `${pct}%`;
+      document.getElementById("map-overall-pct").textContent = `${pct}% Grade R`;
+
+      // Adaptive booster
+      const rec = getAdaptiveRecommendation(p);
+      document.getElementById("adaptive-desc").textContent = rec.reason;
+      const adaptBtn = document.getElementById("btn-launch-adaptive");
+      adaptBtn.onclick = () => {
+        activeWorldId = rec.obj.worldId;
+        startMission(rec.obj);
+      };
+
+      // Render 5 Map Pins on the Illustrated Map + Quick Cards below
+      const pinsLayer = document.getElementById("map-pins-layer");
+      const cardsGrid = document.getElementById("world-cards-grid");
+      pinsLayer.innerHTML = "";
+      cardsGrid.innerHTML = "";
+
+      WORLDS.forEach((w, idx) => {
+        const wObjs = allObj.filter((o) => o.worldId === w.id);
+        const wMastered = wObjs.filter((o) => getMasteryInfo(p, o.id).stage === "Mastered").length;
+
+        // Floating Island Pin
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "map-pin pin-float px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-white/95 border-3 shadow-lg flex items-center gap-1.5 sm:gap-2";
+        pin.style.left = w.pinX;
+        pin.style.top = w.pinY;
+        pin.style.borderColor = w.color;
+        pin.style.animationDelay = `${idx * 0.45}s`;
+        pin.innerHTML = `
+          <span class="text-lg sm:text-2xl">${w.icon}</span>
+          <div class="text-left leading-tight">
+            <div class="text-[11px] sm:text-sm font-extrabold text-slate-900 whitespace-nowrap">${w.name}</div>
+            <div class="text-[10px] sm:text-xs font-bold text-amber-600">⭐ ${wMastered}/${wObjs.length}</div>
+          </div>
+        `;
+        pin.addEventListener("click", () => {
+          sfxTap();
+          activeWorldId = w.id;
+          switchView("world");
+          speakText(w.voice);
+        });
+        pinsLayer.appendChild(pin);
+
+        // Touch-Friendly World Card
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `game-card p-3.5 text-left hover:scale-[1.02] transition flex flex-col justify-between gap-2 ${w.softBg} ${w.border}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-3xl">${w.icon}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold text-white" style="background:${w.color}">${wMastered}/${wObjs.length} Mastered</span>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">${w.name}</h3>
+            <p class="text-xs font-semibold text-slate-600 mt-0.5">${w.desc}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          sfxTap();
+          activeWorldId = w.id;
+          switchView("world");
+          speakText(w.voice);
+        });
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       8. WORLD MISSIONS SCREEN
+    ───────────────────────────────────────────────────────────── */
+    function renderWorldView() {
+      const p = getActiveProfile();
+      const w = WORLDS.find((x) => x.id === activeWorldId) || WORLDS[0];
+      const wObjs = getAllObjectives().filter((o) => o.worldId === w.id);
+      const wMastered = wObjs.filter((o) => getMasteryInfo(p, o.id).stage === "Mastered").length;
+
+      document.getElementById("world-header-pill").textContent = `${wMastered} / ${wObjs.length} Skills Mastered`;
+      document.getElementById("world-header-pill").style.background = w.color;
+      document.getElementById("world-hero-icon").textContent = w.icon;
+      document.getElementById("world-hero-title").textContent = w.name;
+      document.getElementById("world-hero-sub").textContent = w.desc;
+      document.getElementById("btn-speak-world").onclick = () => speakText(w.voice);
+
+      const grid = document.getElementById("world-missions-grid");
+      grid.innerHTML = "";
+      wObjs.forEach((obj) => {
+        const info = getMasteryInfo(p, obj.id);
+        const badgeCol =
+          info.stage === "Mastered"
+            ? "bg-emerald-100 text-emerald-800 border-emerald-400"
+            : info.needsPractice
+            ? "bg-amber-100 text-amber-900 border-amber-400"
+            : info.stage === "Developing"
+            ? "bg-sky-100 text-sky-800 border-sky-400"
+            : "bg-slate-100 text-slate-600 border-slate-300";
+
+        const card = document.createElement("div");
+        card.className = "game-card p-5 flex flex-col justify-between gap-3 hover:border-sky-400 transition";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-4xl">${obj.icon}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${badgeCol}">
+                ${info.stage === "Mastered" ? "⭐ Mastered" : info.needsPractice ? "⚡ Practice Boost" : info.stage}
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${obj.title}</h3>
+            <p class="text-xs font-bold text-slate-500 mt-1">${obj.term} • ${obj.type}</p>
+          </div>
+          <button type="button" class="w-full py-3 rounded-2xl text-white font-extrabold text-base shadow-sm transition transform active:scale-95" style="background:${w.color}">
+            ${info.attempts > 0 ? "▶ Play Again" : "▶ Start Mission"}
+          </button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          sfxTap();
+          startMission(obj);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       9. INTERACTIVE GAME ENGINES (7 DISTINCT MECHANICS)
+    ───────────────────────────────────────────────────────────── */
+    function startMission(objective) {
+      activeMission = {
+        objective,
+        qIndex: 0,
+        correctInMission: 0,
+        locked: false,
+      };
+      switchView("mission");
+      renderCurrentQuestion();
+    }
+
+    function buildMiniClockSVG(h, m) {
+      const cx = 90, cy = 90, r = 78;
+      let parts = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFF" stroke="#0EA5E9" stroke-width="5"/>`;
+      for (let i = 1; i <= 12; i++) {
+        const a = (i * 30 - 90) * Math.PI / 180;
+        const x = cx + 60 * Math.cos(a), y = cy + 60 * Math.sin(a) + 5;
+        parts += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">${i}</text>`;
+      }
+      const mA = (m * 6 - 90) * Math.PI / 180;
+      const hA = (((h % 12) + m / 60) * 30 - 90) * Math.PI / 180;
+      parts += `<line x1="${cx}" y1="${cy}" x2="${(cx + 50 * Math.cos(mA)).toFixed(1)}" y2="${(cy + 50 * Math.sin(mA)).toFixed(1)}" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>`;
+      parts += `<line x1="${cx}" y1="${cy}" x2="${(cx + 34 * Math.cos(hA)).toFixed(1)}" y2="${(cy + 34 * Math.sin(hA)).toFixed(1)}" stroke="#F04494" stroke-width="7" stroke-linecap="round"/>`;
+      parts += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#0F172A"/>`;
+      return `<svg width="180" height="180" viewBox="0 0 180 180" class="mx-auto">${parts}</svg>`;
+    }
+
+    function renderCurrentQuestion() {
+      const m = activeMission;
+      const obj = m.objective;
+      const q = obj.questions[m.qIndex];
+      const w = WORLDS.find((x) => x.id === obj.worldId) || WORLDS[0];
+
+      document.getElementById("mission-world-tag").textContent = `${w.icon} ${w.name} • ${obj.title}`;
+      document.getElementById("mission-source-badge").textContent = `${obj.type} • ${obj.term}`;
+      document.getElementById("mission-step-badge").textContent = `Challenge ${m.qIndex + 1} / ${obj.questions.length}`;
+      document.getElementById("mission-prompt-text").textContent = q.prompt;
+      document.getElementById("btn-speak-prompt").onclick = () => speakText(q.prompt);
+
+      const fb = document.getElementById("mission-feedback");
+      fb.classList.add("hidden");
+      fb.innerHTML = "";
+      m.locked = false;
+
+      const stage = document.getElementById("mission-stage");
+      stage.innerHTML = "";
+
+      speakText(q.prompt);
+
+      const engine = q.engineOverride || obj.engine;
+
+      if (engine === "count") renderCountEngine(stage, q);
+      else if (engine === "pattern") renderPatternEngine(stage, q);
+      else if (engine === "clock") renderClockEngine(stage, q);
+      else if (engine === "wordbuilder") renderWordBuilderEngine(stage, q);
+      else if (engine === "sort") renderSortEngine(stage, q);
+      else if (engine === "trace") renderTraceEngine(stage, q);
+      else if (engine === "music") renderMusicEngine(stage, q);
+      else renderQuizEngine(stage, q);
+    }
+
+    function showQuestionFeedback(isCorrect, customMsg) {
+      const m = activeMission;
+      const fb = document.getElementById("mission-feedback");
+      fb.classList.remove("hidden");
+      if (isCorrect) {
+        m.locked = true;
+        m.correctInMission += 1;
+        recordAnswer(m.objective.id, true);
+        sfxGood();
+        const isLast = m.qIndex >= m.objective.questions.length - 1;
+        fb.className = "mt-5 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-extrabold flex items-center justify-between gap-3 flex-wrap";
+        fb.innerHTML = `
+          <span>🌟 ${customMsg || "Awesome job! You got it right!"}</span>
+          <button id="btn-mission-next" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm">
+            ${isLast ? "🎉 Finish Mission!" : "Next Challenge →"}
+          </button>
+        `;
+        document.getElementById("btn-mission-next").addEventListener("click", () => {
+          if (isLast) completeMission();
+          else {
+            m.qIndex += 1;
+            renderCurrentQuestion();
+          }
+        });
+      } else {
+        recordAnswer(m.objective.id, false);
+        sfxGentleTry();
+        fb.className = "mt-5 p-4 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-900 font-extrabold";
+        fb.innerHTML = `<span>💛 ${customMsg || "Good try! Have another go — you can do it!"}</span>`;
+      }
+    }
+
+    function completeMission() {
+      const p = getActiveProfile();
+      const obj = activeMission.objective;
+      const earnedStars = 3;
+      const earnedCoins = 10;
+      p.stars += earnedStars;
+      p.coins += earnedCoins;
+      p.activitiesCompleted += 1;
+
+      const info = getMasteryInfo(p, obj.id);
+      if (info.stage === "Mastered" && !p.badges.includes(obj.title)) {
+        p.badges.push(obj.title);
+      }
+      saveData();
+      updateHUD();
+      sfxWin();
+      fireConfetti();
+      speakText(`Hooray ${p.name}! You finished ${obj.title} and earned 3 stars and 10 coins!`);
+
+      const stage = document.getElementById("mission-stage");
+      document.getElementById("mission-feedback").classList.add("hidden");
+      stage.innerHTML = `
+        <div class="text-center py-6 space-y-4">
+          <div class="text-6xl">🎉🏆🎉</div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Mission Complete!</h3>
+          <p class="text-base font-bold text-slate-600">You earned <span class="text-amber-600">+${earnedStars} Stars ⭐</span> and <span class="text-yellow-700">+${earnedCoins} Coins 🪙</span>!</p>
+          <div class="inline-block px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-sm">
+            Skill Status: ${info.stage} (${info.accuracy !== null ? info.accuracy + "% accuracy" : "Complete"})
+          </div>
+          <div class="flex justify-center gap-3 pt-2 flex-wrap">
+            <button id="btn-done-world" type="button" class="px-6 py-3 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base shadow-md">Back to World</button>
+            <button id="btn-done-map" type="button" class="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md">Explore Map</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-done-world").onclick = () => switchView("world");
+      document.getElementById("btn-done-map").onclick = () => switchView("map");
+    }
+
+    /* Engine A: Tap-to-Count */
+    function renderCountEngine(stage, q) {
+      let tapped = 0;
+      const itemsHtml = q.hideCountGrid
+        ? `<div class="text-6xl text-center py-4">${q.item}</div>`
+        : `<div class="flex flex-wrap justify-center gap-3 py-4" id="count-items-row">
+            ${Array.from({ length: q.count }, (_, i) => `<button type="button" class="count-obj w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-50 border-3 border-sky-200 text-4xl sm:text-5xl flex items-center justify-center transition hover:scale-110" data-idx="${i}">${q.item}</button>`).join("")}
+           </div>
+           <p class="text-center text-sm font-extrabold text-sky-700 mb-3">Counted so far: <span id="count-tally" class="text-xl text-pink-600">0</span></p>`;
+
+      stage.innerHTML = `
+        ${itemsHtml}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2" id="mcq-grid"></div>
+      `;
+
+      stage.querySelectorAll(".count-obj").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.done) return;
+          btn.dataset.done = "1";
+          tapped += 1;
+          btn.classList.add("bg-amber-100", "border-amber-400", "scale-105");
+          document.getElementById("count-tally").textContent = tapped;
+          sfxTap();
+          speakText(String(tapped));
+        });
+      });
+
+      renderOptionsGrid(stage.querySelector("#mcq-grid"), q.options, q.answer);
+    }
+
+    /* Engine B: Pattern Completion */
+    function renderPatternEngine(stage, q) {
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-center gap-2.5 p-5 rounded-2xl bg-purple-50 border-2 border-purple-200 mb-5">
+          ${q.seq.map((s) => `<span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-purple-300 text-3xl sm:text-4xl flex items-center justify-center font-extrabold">${s}</span>`).join("")}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="mcq-grid"></div>
+      `;
+      renderOptionsGrid(stage.querySelector("#mcq-grid"), q.options, q.answer);
+    }
+
+    /* Engine C: Standard Illustrated Quiz */
+    function renderQuizEngine(stage, q) {
+      stage.innerHTML = `
+        <div class="p-5 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center text-3xl sm:text-5xl font-extrabold text-slate-900 mb-5">
+          ${q.visual || "✨"}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mcq-grid"></div>
+      `;
+      renderOptionsGrid(stage.querySelector("#mcq-grid"), q.options, q.answer);
+    }
+
+    /* Engine D: Interactive Clock Quiz */
+    function renderClockEngine(stage, q) {
+      stage.innerHTML = `
+        <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 mb-5 text-center">
+          ${buildMiniClockSVG(q.h, q.m)}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mcq-grid"></div>
+      `;
+      renderOptionsGrid(stage.querySelector("#mcq-grid"), q.options, q.answer);
+    }
+
+    function renderOptionsGrid(container, options, answer) {
+      options.forEach((opt) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-tile py-4 px-4 rounded-2xl bg-white border-3 border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-lg sm:text-xl font-extrabold text-slate-900 shadow-sm";
+        b.textContent = opt;
+        b.addEventListener("click", () => {
+          if (activeMission.locked) return;
+          if (opt === answer) {
+            b.classList.remove("border-slate-200", "bg-white");
+            b.classList.add("border-emerald-500", "bg-emerald-100", "text-emerald-900");
+            showQuestionFeedback(true, `Yes! "${answer}" is right!`);
+          } else {
+            b.classList.add("border-amber-400", "bg-amber-50", "opacity-60");
+            b.disabled = true;
+            showQuestionFeedback(false, "Almost! Look closely and try another one!");
+          }
+        });
+        container.appendChild(b);
+      });
+    }
+
+    /* Engine E: Word Family Builder */
+    function renderWordBuilderEngine(stage, q) {
+      stage.innerHTML = `
+        <div class="flex flex-col items-center gap-4 mb-5">
+          <div class="text-6xl">${q.emoji}</div>
+          <div class="flex items-center gap-2 text-4xl sm:text-5xl font-extrabold">
+            <span id="wb-slot" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-dashed border-pink-400 bg-pink-50 flex items-center justify-center text-pink-600">?</span>
+            <span class="px-5 py-3 rounded-2xl bg-sky-100 border-3 border-sky-400 text-sky-900">${q.rime}</span>
+          </div>
+        </div>
+        <div class="flex justify-center gap-3 flex-wrap" id="wb-choices"></div>
+      `;
+      const row = stage.querySelector("#wb-choices");
+      q.choices.forEach((ch) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-tile w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border-3 border-pink-300 hover:bg-pink-50 text-3xl font-extrabold text-slate-900 shadow-sm";
+        b.textContent = ch;
+        b.addEventListener("click", () => {
+          if (activeMission.locked) return;
+          if (ch === q.answer) {
+            const slot = stage.querySelector("#wb-slot");
+            slot.textContent = ch;
+            slot.className = "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-emerald-500 bg-emerald-100 flex items-center justify-center text-emerald-800";
+            speakText(`${ch}... ${q.rime}... ${q.fullWord}!`);
+            showQuestionFeedback(true, `You built the word "${q.fullWord}"!`);
+          } else {
+            b.classList.add("opacity-45");
+            b.disabled = true;
+            showQuestionFeedback(false, `That makes "${ch}${q.rime}". Listen for the first sound in "${q.fullWord}"!`);
+          }
+        });
+        row.appendChild(b);
+      });
+    }
+
+    /* Engine F: Tap-to-Sort Buckets */
+    function renderSortEngine(stage, q) {
+      let idx = 0;
+      const items = [...q.items];
+      function draw() {
+        if (idx >= items.length) {
+          showQuestionFeedback(true, "You sorted every single one!");
+          return;
+        }
+        const cur = items[idx];
+        stage.innerHTML = `
+          <div class="text-center mb-5">
+            <p class="text-xs font-extrabold uppercase text-slate-500 mb-2">Item ${idx + 1} of ${items.length}</p>
+            <div class="inline-block px-7 py-5 rounded-3xl bg-amber-50 border-3 border-amber-400 text-2xl sm:text-3xl font-extrabold text-slate-900 shadow-sm">
+              ${cur.text}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button id="sort-left" type="button" class="choice-tile py-5 px-4 rounded-2xl bg-sky-100 hover:bg-sky-200 border-3 border-sky-400 text-xl font-extrabold text-sky-900">${q.leftLabel}</button>
+            <button id="sort-right" type="button" class="choice-tile py-5 px-4 rounded-2xl bg-purple-100 hover:bg-purple-200 border-3 border-purple-400 text-xl font-extrabold text-purple-900">${q.rightLabel}</button>
+          </div>
+        `;
+        const pick = (side) => {
+          if (side === cur.side) {
+            sfxGood();
+            idx += 1;
+            draw();
+          } else {
+            showQuestionFeedback(false, `Hmm, try the other bucket for "${cur.text}"!`);
+          }
+        };
+        stage.querySelector("#sort-left").onclick = () => pick("left");
+        stage.querySelector("#sort-right").onclick = () => pick("right");
+      }
+      draw();
+    }
+
+    /* Engine G: Interactive Tracing & Colouring Canvas */
+    function renderTraceEngine(stage, q) {
+      const colours = ["#EF4444", "#F59E0B", "#10B981", "#0EA5E9", "#8B5CF6", "#EC4899"];
+      let penColor = colours[3];
+      let strokePoints = 0;
+
+      stage.innerHTML = `
+        <div class="flex flex-col items-center gap-3">
+          <p class="text-sm font-bold text-pink-700">${q.hint}</p>
+          <div class="relative w-full max-w-md h-64 rounded-3xl bg-white border-4 border-pink-300 overflow-hidden shadow-inner">
+            <div class="absolute inset-0 flex items-center justify-center text-[155px] font-extrabold text-slate-200 select-none pointer-events-none">${q.guide}</div>
+            <canvas id="trace-canvas" class="relative z-10 w-full h-full"></canvas>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap justify-center">
+            ${colours.map((c) => `<button type="button" class="crayon-btn w-9 h-9 rounded-full border-3 border-white shadow-md" style="background:${c}" data-col="${c}"></button>`).join("")}
+            <button id="btn-trace-clear" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Clear</button>
+            <button id="btn-trace-done" type="button" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm">✓ I Traced It!</button>
+          </div>
+        </div>
+      `;
+
+      const canvas = stage.querySelector("#trace-canvas");
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 420;
+      canvas.height = rect.height || 256;
+      const ctx = canvas.getContext("2d");
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 12;
+      let drawing = false;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: ((cx - r.left) / r.width) * canvas.width, y: ((cy - r.top) / r.height) * canvas.height };
+      };
+
+      const start = (e) => {
+        if (e.cancelable) e.preventDefault();
+        drawing = true;
+        const pos = getPos(e);
+        ctx.strokeStyle = penColor;
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        strokePoints += 1;
+      };
+      const stop = () => { drawing = false; };
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", stop);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", stop);
+
+      stage.querySelectorAll(".crayon-btn").forEach((b) => {
+        b.onclick = () => { penColor = b.dataset.col; sfxTap(); };
+      });
+      stage.querySelector("#btn-trace-clear").onclick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        strokePoints = 0;
+      };
+      stage.querySelector("#btn-trace-done").onclick = () => {
+        if (strokePoints < 8) {
+          showQuestionFeedback(false, "Trace over the big shape with your crayon first!");
+        } else {
+          showQuestionFeedback(true, "Beautiful neat tracing!");
+        }
+      };
+    }
+
+    /* Engine H: Rainbow Xylophone Musical Pattern */
+    function renderMusicEngine(stage, q) {
+      const notes = [
+        { label: "DO", freq: 261.63, col: "#EF4444" },
+        { label: "RE", freq: 293.66, col: "#F59E0B" },
+        { label: "MI", freq: 329.63, col: "#10B981" },
+        { label: "FA", freq: 349.23, col: "#0EA5E9" },
+        { label: "SO", freq: 392.0, col: "#8B5CF6" },
+      ];
+      let userStep = 0;
+
+      stage.innerHTML = `
+        <div class="text-center mb-4">
+          <button id="btn-play-melody" type="button" class="px-5 py-2.5 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-extrabold text-sm shadow-md">
+            🎵 Play Song Pattern
+          </button>
+          <p class="text-xs font-bold text-slate-500 mt-2">Pattern: ${q.seq.map((i) => notes[i].label).join(" – ")}</p>
+        </div>
+        <div class="grid grid-cols-5 gap-2 sm:gap-3 max-w-xl mx-auto w-full" id="xylo-keys"></div>
+      `;
+
+      const playDemo = () => {
+        q.seq.forEach((nIdx, k) => {
+          setTimeout(() => {
+            playChime([notes[nIdx].freq], 0.22);
+            const btn = stage.querySelector(`[data-n="${nIdx}"]`);
+            if (btn) {
+              btn.classList.add("scale-110", "ring-4", "ring-amber-300");
+              setTimeout(() => btn.classList.remove("scale-110", "ring-4", "ring-amber-300"), 260);
+            }
+          }, k * 420);
+        });
+      };
+
+      const keys = stage.querySelector("#xylo-keys");
+      notes.forEach((n, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.n = idx;
+        b.className = "h-32 sm:h-40 rounded-2xl text-white font-extrabold text-lg sm:text-xl shadow-md transition transform active:scale-95 flex flex-col items-center justify-end pb-4";
+        b.style.background = n.col;
+        b.innerHTML = `<span class="w-4 h-4 rounded-full bg-white/60 mb-auto mt-3"></span><span>${n.label}</span>`;
+        b.addEventListener("click", () => {
+          if (activeMission.locked) return;
+          playChime([n.freq], 0.2);
+          if (idx === q.seq[userStep]) {
+            userStep += 1;
+            if (userStep >= q.seq.length) {
+              showQuestionFeedback(true, "Musical Genius! You played the exact tune!");
+            }
+          } else {
+            userStep = 0;
+            showQuestionFeedback(false, "Tap 'Play Song Pattern' to hear the tune again!");
+          }
+        });
+        keys.appendChild(b);
+      });
+
+      stage.querySelector("#btn-play-melody").onclick = playDemo;
+      setTimeout(playDemo, 450);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       10. AVATAR STUDIO & REWARD SHOP
+    ───────────────────────────────────────────────────────────── */
+    function renderAvatarStudio() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const ch = CHARACTERS.find((c) => c.id === p.charId) || CHARACTERS[0];
+      const hatObj = SHOP_ITEMS.find((i) => i.id === p.hat);
+      const accObj = SHOP_ITEMS.find((i) => i.id === p.acc);
+
+      document.getElementById("studio-face").textContent = ch.emoji;
+      document.getElementById("studio-hat").textContent = hatObj ? hatObj.emoji : "";
+      document.getElementById("studio-acc").textContent = accObj ? accObj.emoji : "";
+      document.getElementById("studio-name-input").value = p.name;
+      document.getElementById("shop-coins").textContent = p.coins;
+
+      // Badges
+      const bList = document.getElementById("studio-badges-list");
+      bList.innerHTML = p.badges.map((b) => `<span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs">🏅 ${b}</span>`).join("");
+
+      // Character Picker
+      const cGrid = document.getElementById("studio-char-grid");
+      cGrid.innerHTML = "";
+      CHARACTERS.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const active = p.charId === c.id;
+        b.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1 ${active ? "border-pink-500 bg-pink-50" : "border-slate-200 bg-white"}`;
+        b.innerHTML = `<span class="text-3xl">${c.emoji}</span><span class="text-xs font-extrabold">${c.name.split(" ")[0]}</span>`;
+        b.onclick = () => {
+          p.charId = c.id;
+          saveData();
+          updateHUD();
+          sfxTap();
+          renderAvatarStudio();
+        };
+        cGrid.appendChild(b);
+      });
+
+      // Unlockable Shop
+      const sGrid = document.getElementById("studio-shop-grid");
+      sGrid.innerHTML = "";
+      SHOP_ITEMS.forEach((item) => {
+        const owned = p.unlocked.includes(item.id);
+        const equipped = p[item.slot] === item.id;
+        const card = document.createElement("div");
+        card.className = `p-3 rounded-2xl border-2 text-center flex flex-col justify-between gap-2 ${equipped ? "border-emerald-500 bg-emerald-50" : "border-slate-200 bg-white"}`;
+        card.innerHTML = `
+          <div class="text-4xl">${item.emoji}</div>
+          <div class="text-xs font-extrabold text-slate-800">${item.name}</div>
+          <button type="button" class="w-full py-1.5 rounded-xl text-xs font-extrabold ${equipped ? "bg-emerald-600 text-white" : owned ? "bg-sky-500 text-white" : "bg-amber-400 text-amber-950"}">
+            ${equipped ? "Equipped ✓" : owned ? "Wear" : `🪙 ${item.cost}`}
+          </button>
+        `;
+        card.querySelector("button").onclick = () => {
+          if (equipped) {
+            p[item.slot] = "";
+            saveData();
+            renderAvatarStudio();
+          } else if (owned) {
+            p[item.slot] = item.id;
+            saveData();
+            sfxGood();
+            renderAvatarStudio();
+          } else if (p.coins >= item.cost) {
+            p.coins -= item.cost;
+            p.unlocked.push(item.id);
+            p[item.slot] = item.id;
+            saveData();
+            updateHUD();
+            sfxWin();
+            fireConfetti();
+            showToast(`Unlocked ${item.name}!`);
+            renderAvatarStudio();
+          } else {
+            sfxGentleTry();
+            showToast(`Play missions to earn ${item.cost - p.coins} more coins!`);
+          }
+        };
+        sGrid.appendChild(card);
+      });
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       11. PARENT / EDUCATOR DASHBOARD & CHARTS
+    ───────────────────────────────────────────────────────────── */
+    function renderParentDashboard() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const allObj = getAllObjectives();
+
+      let totalAtt = 0, totalCor = 0, masteredCount = 0;
+      const subjStats = {
+        Mathematics: { total: 0, mastered: 0, developing: 0 },
+        Literacy: { total: 0, mastered: 0, developing: 0 },
+        "Life Skills": { total: 0, mastered: 0, developing: 0 },
+      };
+
+      const strengths = [];
+      const attention = [];
+
+      allObj.forEach((o) => {
+        const info = getMasteryInfo(p, o.id);
+        totalAtt += info.attempts;
+        totalCor += info.correct;
+        if (!subjStats[o.subject]) subjStats[o.subject] = { total: 0, mastered: 0, developing: 0 };
+        subjStats[o.subject].total += 1;
+        if (info.stage === "Mastered") {
+          masteredCount += 1;
+          subjStats[o.subject].mastered += 1;
+          strengths.push({ o, info });
+        } else {
+          if (info.stage === "Developing") subjStats[o.subject].developing += 1;
+          if (info.needsPractice || info.stage === "Developing") attention.push({ o, info });
+        }
+      });
+
+      const pct = allObj.length ? Math.round((masteredCount / allObj.length) * 100) : 0;
+      document.getElementById("kpi-completion").textContent = `${pct}%`;
+      document.getElementById("kpi-mastered").textContent = `${masteredCount} / ${allObj.length}`;
+      document.getElementById("kpi-activities").textContent = p.activitiesCompleted;
+      document.getElementById("kpi-stars").textContent = p.stars;
+      document.getElementById("kpi-accuracy").textContent = totalAtt > 0 ? `${Math.round((totalCor / totalAtt) * 100)}%` : "—";
+
+      // Strengths
+      const sBox = document.getElementById("parent-strengths-list");
+      sBox.innerHTML = strengths.length
+        ? strengths.map(({ o, info }) => `<div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex justify-between items-center text-sm"><span><strong>${o.icon} ${o.title}</strong> (${o.subject})</span><span class="font-extrabold text-emerald-700">${info.accuracy}%</span></div>`).join("")
+        : `<p class="text-sm font-semibold text-slate-500 italic">No skills mastered yet—once ${p.name} gets ≥3 correct at ≥75% accuracy on a skill, it appears here!</p>`;
+
+      // Areas Requiring Attention
+      const aBox = document.getElementById("parent-attention-list");
+      aBox.innerHTML = "";
+      if (attention.length === 0) {
+        aBox.innerHTML = `<p class="text-sm font-semibold text-slate-500 italic">No struggling skills flagged right now. Encourage ${p.name} to explore new worlds!</p>`;
+      } else {
+        attention.slice(0, 6).forEach(({ o, info }) => {
+          const row = document.createElement("div");
+          row.className = "p-2.5 rounded-xl bg-white border border-amber-200 flex justify-between items-center gap-2 text-sm";
+          row.innerHTML = `
+            <div>
+              <div class="font-extrabold text-slate-900">${o.icon} ${o.title}</div>
+              <div class="text-xs font-semibold text-amber-800">${info.needsPractice ? "Needs extra practice" : "Developing"} • ${info.accuracy}% (${info.correct}/${info.attempts})</div>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shrink-0">Practice Now</button>
+          `;
+          row.querySelector("button").onclick = () => {
+            activeWorldId = o.worldId;
+            startMission(o);
+          };
+          aBox.appendChild(row);
+        });
+      }
+
+      renderCurriculumTable();
+      renderParentCharts(subjStats, p);
+    }
+
+    function renderCurriculumTable() {
+      const p = getActiveProfile();
+      const subjF = document.getElementById("filter-subject").value;
+      const statF = document.getElementById("filter-status").value;
+      const tbody = document.getElementById("curriculum-table-body");
+      tbody.innerHTML = "";
+
+      getAllObjectives().forEach((o) => {
+        const info = getMasteryInfo(p, o.id);
+        if (subjF !== "ALL" && o.subject !== subjF) return;
+        if (statF !== "ALL" && info.stage !== statF) return;
+
+        const pill =
+          info.stage === "Mastered"
+            ? "bg-emerald-100 text-emerald-800"
+            : info.stage === "Developing"
+            ? "bg-amber-100 text-amber-900"
+            : "bg-slate-100 text-slate-600";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-2.5 font-bold text-slate-900">${o.icon} ${o.title}</td>
+          <td class="p-2.5 text-xs font-semibold text-slate-600">${o.sourcePdf}</td>
+          <td class="p-2.5 text-xs font-bold"><span class="text-slate-800">${o.subject}</span> • <span class="${o.type === "Enrichment" ? "text-purple-700" : "text-sky-700"}">${o.type}</span></td>
+          <td class="p-2.5 text-center font-bold">${info.attempts}</td>
+          <td class="p-2.5 text-center font-bold">${info.accuracy !== null ? info.accuracy + "%" : "—"}</td>
+          <td class="p-2.5 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${pill}">${info.stage}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderParentCharts(subjStats, p) {
+      if (typeof Chart === "undefined") return;
+      if (charts.subjects) charts.subjects.destroy();
+      if (charts.timeline) charts.timeline.destroy();
+
+      const labels = Object.keys(subjStats);
+      const masteredPct = labels.map((l) => subjStats[l].total ? Math.round((subjStats[l].mastered / subjStats[l].total) * 100) : 0);
+      const devPct = labels.map((l) => subjStats[l].total ? Math.round((subjStats[l].developing / subjStats[l].total) * 100) : 0);
+
+      charts.subjects = new Chart(document.getElementById("chart-subjects"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Mastered (%)", data: masteredPct, backgroundColor: "#10B981", borderRadius: 8 },
+            { label: "Developing (%)", data: devPct, backgroundColor: "#F59E0B", borderRadius: 8 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } } },
+        },
+      });
+
+      const sLabels = p.sessions.length ? p.sessions.map((s) => s.date) : ["Today"];
+      const sData = p.sessions.length ? p.sessions.map((s) => (s.total ? Math.round((s.correct / s.total) * 100) : 0)) : [0];
+
+      charts.timeline = new Chart(document.getElementById("chart-timeline"), {
+        type: "line",
+        data: {
+          labels: sLabels,
+          datasets: [
+            {
+              label: "Accuracy (%)",
+              data: sData,
+              borderColor: "#0EA5E9",
+              backgroundColor: "rgba(14,165,233,0.16)",
+              fill: true,
+              tension: 0.35,
+              pointRadius: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } } },
+        },
+      });
+    }
+
+    function downloadCSVReport() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const rows = [["Child Name", "Objective ID", "Skill Title", "Subject", "Type", "Source PDF", "Attempts", "Correct", "Accuracy %", "Mastery Stage"]];
+      getAllObjectives().forEach((o) => {
+        const info = getMasteryInfo(p, o.id);
+        rows.push([
+          p.name, o.id, o.title, o.subject, o.type, o.sourcePdf,
+          info.attempts, info.correct, info.accuracy !== null ? info.accuracy : "", info.stage,
+        ]);
+      });
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `LearnReadGrow_${p.name.replace(/\s+/g, "_")}_GradeR_Report.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("📥 Progress Report CSV downloaded!");
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       12. WIRE ALL CONTROLS & BOOT
+    ───────────────────────────────────────────────────────────── */
+    function init() {
+      loadData();
+
+      document.getElementById("btn-start-adventure").onclick = () => {
+        const name = document.getElementById("welcome-name-input").value.trim() || "Explorer";
+        createProfile(name, selectedWelcomeChar);
+        sfxWin();
+        fireConfetti();
+        switchView("map");
+        speakText(`Welcome ${name}! Tap any glowing island to start your Grade R adventure!`);
+      };
+
+      document.getElementById("btn-nav-map").onclick = () => {
+        if (!getActiveProfile()) switchView("welcome");
+        else switchView("map");
+      };
+      document.getElementById("btn-nav-avatar").onclick = () => {
+        if (!getActiveProfile()) switchView("welcome");
+        else switchView("avatar");
+      };
+      document.getElementById("btn-avatar-back-map").onclick = () => switchView("map");
+      document.getElementById("btn-back-to-map").onclick = () => switchView("map");
+      document.getElementById("btn-exit-mission").onclick = () => switchView("world");
+      document.getElementById("btn-speak-welcome").onclick = () => {
+        const p = getActiveProfile();
+        speakText(`Hi ${p ? p.name : "Explorer"}! Tap any glowing island on the map to play fun learning missions!`);
+      };
+
+      document.getElementById("btn-sound").onclick = (e) => {
+        soundOn = !soundOn;
+        e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+        showToast(soundOn ? "🔊 Sound & Voice ON" : "🔇 Sound & Voice OFF");
+      };
+      document.getElementById("btn-music").onclick = toggleBackgroundMusic;
+
+      document.getElementById("btn-save-name").onclick = () => {
+        const p = getActiveProfile();
+        if (!p) return;
+        const val = document.getElementById("studio-name-input").value.trim();
+        if (val) {
+          p.name = val;
+          saveData();
+          updateHUD();
+          showToast(`Saved name: ${p.name}!`);
+        }
+      };
+
+      // Parent PIN Gate
+      const pinModal = document.getElementById("pin-modal");
+      const pinInput = document.getElementById("pin-entry-input");
+      const pinErr = document.getElementById("pin-error-msg");
+      document.getElementById("btn-parent-gate").onclick = () => {
+        pinInput.value = "";
+        pinErr.textContent = "";
+        pinModal.classList.remove("hidden");
+        pinInput.focus();
+      };
+      document.getElementById("btn-pin-cancel").onclick = () => pinModal.classList.add("hidden");
+      const verifyPin = () => {
+        if (pinInput.value === appData.pin) {
+          pinModal.classList.add("hidden");
+          if (!getActiveProfile()) createProfile("Explorer", "lion");
+          switchView("parent");
+        } else {
+          pinErr.textContent = "Incorrect PIN. Try again (default: 1234).";
+          sfxGentleTry();
+        }
+      };
+      document.getElementById("btn-pin-submit").onclick = verifyPin;
+      pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyPin(); });
+
+      // Parent Dashboard Actions
+      document.getElementById("btn-exit-parent").onclick = () => switchView("map");
+      document.getElementById("btn-switch-child").onclick = () => switchView("welcome");
+      document.getElementById("btn-download-csv").onclick = downloadCSVReport;
+      document.getElementById("filter-subject").onchange = renderCurriculumTable;
+      document.getElementById("filter-status").onchange = renderCurriculumTable;
+
+      document.getElementById("btn-change-pin").onclick = () => {
+        const np = document.getElementById("new-pin-input").value.trim();
+        if (/^\d{4}$/.test(np)) {
+          appData.pin = np;
+          saveData();
+          document.getElementById("new-pin-input").value = "";
+          showToast("🔒 Parent PIN updated!");
+        } else {
+          showToast("Please enter a 4-digit numeric PIN.");
+        }
+      };
+
+      // Reset Confirmation Modal
+      const resetModal = document.getElementById("reset-modal");
+      document.getElementById("btn-reset-progress").onclick = () => resetModal.classList.remove("hidden");
+      document.getElementById("btn-reset-cancel").onclick = () => resetModal.classList.add("hidden");
+      document.getElementById("btn-reset-confirm").onclick = () => {
+        const p = getActiveProfile();
+        if (p) {
+          p.stars = 0; p.coins = 10; p.activitiesCompleted = 0;
+          p.objectives = {}; p.sessions = []; p.badges = ["First Explorer"];
+          saveData();
+        }
+        resetModal.classList.add("hidden");
+        renderParentDashboard();
+        updateHUD();
+        showToast("Child progress reset.");
+      };
+
+      // Add Custom PDF / Objective Form
+      document.getElementById("add-curriculum-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const worldId = document.getElementById("new-obj-world").value;
+        const world = WORLDS.find((w) => w.id === worldId) || WORLDS[0];
+        const title = document.getElementById("new-obj-title").value.trim();
+        const pdf = document.getElementById("new-obj-pdf").value.trim();
+        const type = document.getElementById("new-obj-type").value;
+        const prompt = document.getElementById("new-obj-q").value.trim();
+        const ans = document.getElementById("new-obj-ans").value.trim();
+        const wrongs = document.getElementById("new-obj-wrong").value.split(",").map((s) => s.trim()).filter(Boolean);
+        const options = [ans, ...wrongs.slice(0, 3)].sort(() => Math.random() - 0.5);
+
+        appData.customObjectives.push({
+          id: "CUSTOM-" + Date.now(),
+          worldId,
+          subject: world.subject,
+          term: "Custom PDF",
+          type,
+          sourcePdf: pdf,
+          title,
+          icon: "📘",
+          engine: "quiz",
+          questions: [{ prompt, visual: "📘", options, answer: ans }],
+        });
+        saveData();
+        e.target.reset();
+        renderParentDashboard();
+        showToast(`Added "${title}" to ${world.name}!`);
+      });
+
+      // Boot to active profile or Welcome screen
+      if (getActiveProfile()) switchView("map");
+      else switchView("welcome");
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  })();
+  </script>
+</body>
+</html>
