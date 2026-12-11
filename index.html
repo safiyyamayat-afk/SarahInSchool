@@ -75,6 +75,20 @@
       from { opacity: 0; transform: translateY(14px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    .islamic-bg {
+      background-color: #ECFDF5;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(245, 158, 11, 0.14) 0%, transparent 40%),
+        repeating-linear-gradient(45deg, rgba(5, 150, 105, 0.04) 0px, rgba(5, 150, 105, 0.04) 12px, transparent 12px, transparent 24px);
+    }
+    .islamic-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+      border: 2px solid #A7F3D0;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 25px -8px rgba(5, 150, 105, 0.15);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -82,35 +96,52 @@
   <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- TOP UNIVERSE BAR -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-sky-400 shadow-sm">
+  <header id="app-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-sky-400 shadow-sm transition-colors">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2.5">
         <img src="./assets/logo.jpg"
              alt="Learn Read Grow Logo" class="h-10 sm:h-11 w-auto rounded-xl object-contain" />
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">My Little Learning Universe</h1>
-          <p id="hud-tagline" class="text-xs font-bold text-sky-700">Grade R Adaptive Adventure</p>
+          <h1 id="hud-app-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">My Little Learning Universe</h1>
+          <p id="hud-tagline" class="text-xs font-bold text-sky-700">Two Magical Worlds • Learn • Read • Grow</p>
         </div>
       </div>
 
-      <!-- Primary Child-Friendly Dock -->
-      <nav class="flex items-center gap-1.5 flex-wrap" aria-label="Universe Navigation">
-        <button data-nav="universe" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">🌌 Universe</button>
+      <!-- World 1 Navigation Dock (Secular General Learning World ONLY) -->
+      <nav id="nav-learning" class="flex items-center gap-1.5 flex-wrap" aria-label="My Learning World Navigation">
+        <button data-nav="portal" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-sm" title="Switch Worlds">🔄 Switch World</button>
+        <button data-nav="universe" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">🌍 World Map</button>
         <button data-nav="daily" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">💎 Daily Plan</button>
         <button data-nav="home" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">🏡 My Home</button>
         <button data-nav="stories" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">📖 Stories</button>
         <button data-nav="sciencelab" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">🧪 Science Lab</button>
-        <button data-nav="arabic" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">🕌 My Arabic Garden</button>
-        <button data-nav="artstudio" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">🎨 My Art Studio</button>
+        <button data-nav="artstudio" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">🎨 Art Studio</button>
       </nav>
 
-      <!-- Rewards, Audio & Parent Gate -->
-      <div class="flex items-center gap-1.5">
-        <button data-nav="avatar" type="button" class="px-2.5 py-1.5 rounded-full bg-rose-50 border-2 border-rose-300 text-rose-900 font-extrabold text-xs flex items-center gap-1" title="Avatar & Shop">
-          <span id="hud-avatar-ico">🦁</span><span id="hud-stars">⭐ 0</span><span id="hud-coins">🪙 0</span>
+      <!-- World 2 Navigation Dock (My Islamic World ONLY) -->
+      <nav id="nav-islamic" class="hidden flex items-center gap-1.5 flex-wrap" aria-label="My Islamic World Navigation">
+        <button data-nav="portal" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm shadow-sm" title="Switch Worlds">🔄 Switch World</button>
+        <button data-islamic-tab="hub" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-sm">🕌 Islamic Home</button>
+        <button data-islamic-tab="ar-tab-reader" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">📖 Qur'an Foundations</button>
+        <button data-islamic-tab="ar-tab-surah" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">🎙️ 21 Surahs</button>
+        <button data-islamic-tab="ar-tab-names99" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">✨ 99 Names</button>
+        <button data-islamic-tab="ar-tab-manners" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">🌸 Manners</button>
+        <button data-islamic-tab="ar-tab-duas" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">🤲 Everyday Duas</button>
+        <button data-islamic-tab="ar-tab-islamic" type="button" class="nav-pill px-3 py-1.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">📚 4 Books</button>
+      </nav>
+
+      <!-- Child HUD, Voice Controls, Save Badge & Parent Lock -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button data-nav="home" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 font-extrabold text-xs sm:text-sm text-amber-900" title="My Home & Rewards">
+          <span id="hud-avatar-ico" class="text-base">🦁</span>
+          <span id="hud-stars">⭐ 0</span>
+          <span id="hud-coins">🪙 0</span>
         </button>
-        <button id="btn-voice-toggle" type="button" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold" title="Voice Narration">🔊</button>
+        <button id="btn-slow-voice" type="button" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-extrabold" title="Toggle Slower Speech (0.75x)">🐢 1× </button>
+        <button id="btn-voice-toggle" type="button" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold" title="Voice On/Off">🔊</button>
+        <input id="hud-vol" type="range" min="0.2" max="1" step="0.1" value="1" class="w-14 accent-sky-500 hidden sm:inline-block" title="Voice Volume" aria-label="Voice Volume" />
         <button id="btn-music-toggle" type="button" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold" title="Background Music">🎵</button>
+        <span id="hud-save-badge" class="px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-extrabold text-emerald-800" title="Automatic Save Status">💾 Saved</span>
         <button id="btn-open-parent" type="button" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs">🔒 Parent</button>
       </div>
     </div>
@@ -145,6 +176,66 @@
         </div>
       </div>
     </section>
+
+    <!-- ══ VIEW 0B: TWO WORLDS CHOICE PORTAL ══ -->
+    <section id="view-portal" class="hidden space-y-6 py-2">
+      <div class="text-center max-w-3xl mx-auto space-y-2">
+        <span class="inline-block px-4 py-1 rounded-full bg-sky-100 text-sky-900 font-extrabold text-xs uppercase tracking-wider">Learn • Read • Grow — Choose Your Adventure</span>
+        <h2 id="portal-greeting" class="text-2xl sm:text-4xl font-extrabold text-slate-900">Hello, Explorer! Where shall we go today?</h2>
+        <p class="text-sm sm:text-base font-bold text-slate-600">Pick one of your two magical worlds below — your stars, avatar, and saved progress travel with you everywhere!</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+        <!-- WORLD 1: MY LEARNING WORLD -->
+        <button id="btn-enter-learning" type="button" class="group text-left p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white shadow-xl hover:shadow-2xl hover:scale-[1.02] transition border-4 border-white space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-6xl drop-shadow">🌍</span>
+            <span class="px-3 py-1 rounded-full bg-white/25 font-extrabold text-xs uppercase tracking-wider">World 1 • General Learning</span>
+          </div>
+          <div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold">My Learning World</h3>
+            <p class="text-sm font-bold text-sky-100 mt-1">A bright, playful adventure with Pip the Owl!</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs font-extrabold">
+            <span class="px-2.5 py-1 rounded-full bg-white/20">🔢 120 Chart &amp; Maths</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/20">📖 Reading &amp; Mini-Books</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/20">🫀 Human Body</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/20">🪐 Space &amp; Science</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/20">🇿🇦 South Africa</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/20">🎨 Art &amp; Daily Plan</span>
+          </div>
+          <div class="pt-2 flex items-center justify-between">
+            <span id="portal-learning-stats" class="text-xs font-extrabold text-sky-100">Ready to explore!</span>
+            <span class="px-4 py-2 rounded-2xl bg-amber-400 text-amber-950 font-extrabold text-sm shadow group-hover:bg-amber-300">Enter World 1 &rarr;</span>
+          </div>
+        </button>
+
+        <!-- WORLD 2: MY ISLAMIC WORLD -->
+        <button id="btn-enter-islamic" type="button" class="group text-left p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-900 text-white shadow-xl hover:shadow-2xl hover:scale-[1.02] transition border-4 border-amber-300 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-6xl drop-shadow">🕌</span>
+            <span class="px-3 py-1 rounded-full bg-amber-400/25 text-amber-200 font-extrabold text-xs uppercase tracking-wider">World 2 • Islamic Garden</span>
+          </div>
+          <div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold">My Islamic World</h3>
+            <p class="text-sm font-bold text-emerald-100 mt-1">A warm, peaceful garden of Qur'an, Duas, Stories &amp; Beautiful Manners!</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs font-extrabold">
+            <span class="px-2.5 py-1 rounded-full bg-white/15">📖 Qur'an Foundations</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/15">🎙️ 21 Full Surahs</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/15">✨ 99 Names of Allah</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/15">🌸 Beautiful Manners</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/15">🤲 Everyday Duas</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/15">📚 4 Tas-heel Books</span>
+          </div>
+          <div class="pt-2 flex items-center justify-between">
+            <span id="portal-islamic-stats" class="text-xs font-extrabold text-emerald-100">Ready to explore!</span>
+            <span class="px-4 py-2 rounded-2xl bg-amber-400 text-amber-950 font-extrabold text-sm shadow group-hover:bg-amber-300">Enter World 2 &rarr;</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
 
     <!-- ══ VIEW 1: UNIVERSE HUB & SURPRISE DISCOVERY ENGINE ══ -->
     <section id="view-universe" class="hidden space-y-4">
@@ -385,8 +476,61 @@
           <button id="ar-tab-alpha" type="button" class="px-3.5 py-2 rounded-full bg-white border-2 border-emerald-400 text-emerald-900 font-extrabold text-xs sm:text-sm">✍️ Trace (28)</button>
           <button id="ar-tab-surah" type="button" class="px-3.5 py-2 rounded-full bg-white border-2 border-emerald-400 text-emerald-900 font-extrabold text-xs sm:text-sm">🕌 Surahs (21)</button>
           <button id="ar-tab-names99" type="button" class="px-3.5 py-2 rounded-full bg-white border-2 border-emerald-400 text-emerald-900 font-extrabold text-xs sm:text-sm">✨ 99 Names</button>
+          <button id="ar-tab-hub" type="button" class="px-3.5 py-2 rounded-full bg-emerald-700 text-white font-extrabold text-xs sm:text-sm">🕌 Islamic Home</button>
+          <button id="ar-tab-manners" type="button" class="px-3.5 py-2 rounded-full bg-white border-2 border-emerald-400 text-emerald-900 font-extrabold text-xs sm:text-sm">🌸 Beautiful Manners (7)</button>
+          <button id="ar-tab-duas" type="button" class="px-3.5 py-2 rounded-full bg-white border-2 border-emerald-400 text-emerald-900 font-extrabold text-xs sm:text-sm">🤲 Everyday Duas</button>
           <button id="ar-tab-islamic" type="button" class="px-3.5 py-2 rounded-full bg-white border-2 border-emerald-400 text-emerald-900 font-extrabold text-xs sm:text-sm">📚 Islamic Studies (4 Books)</button>
         </div>
+      </div>
+
+
+      <!-- Subpanel 0: My Islamic World Home Hub -->
+      <div id="arabic-hub-panel" class="space-y-4">
+        <div class="islamic-card p-6 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white border-amber-300">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-amber-950 font-extrabold text-xs">🕌 Assalamu Alaikum! Welcome to My Islamic World</span>
+              <h3 id="islamic-hub-title" class="text-2xl sm:text-3xl font-extrabold mt-2">🌙 Lanterns, Knowledge &amp; Beautiful Manners</h3>
+              <p class="text-xs sm:text-sm font-bold text-emerald-100 mt-1">Explore Qur'an foundations, listen to real human Qari recitation of all 21 Surahs, learn Asma-ul-Husna, practise everyday duas, and shine with Beautiful Islamic Manners!</p>
+            </div>
+            <button id="btn-islamic-greet" type="button" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm shadow">🔊 Hear Welcome</button>
+          </div>
+        </div>
+        <div id="islamic-hub-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Subpanel 7: 🌸 My Beautiful Islamic Manners (7 Interactive Topics) -->
+      <div id="arabic-manners-panel" class="hidden space-y-4">
+        <div class="islamic-card p-5 bg-gradient-to-r from-pink-50 via-amber-50 to-emerald-50 border-pink-300 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-950">🌸 My Beautiful Islamic Manners</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-700">Learn kindness, sharing, respectful speech, greetings, honesty, and cleanliness through animated demos, role-play, sorting games, and daily missions!</p>
+            </div>
+            <span id="manners-progress-pill" class="px-3 py-1.5 rounded-full bg-pink-600 text-white font-extrabold text-xs">0 / 7 Topics Explored</span>
+          </div>
+          <div id="manners-topic-bar" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="manners-stage" class="islamic-card p-5 space-y-5"></div>
+      </div>
+
+      <!-- Subpanel 8: 🤲 My Everyday Duas — Essentials of a Muslim -->
+      <div id="arabic-duas-panel" class="hidden space-y-4">
+        <div class="islamic-card p-5 bg-gradient-to-r from-indigo-50 via-emerald-50 to-amber-50 border-indigo-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-950">🤲 My Everyday Duas — Essentials of a Muslim</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-700">Learn when and why we say each dua! Starter duas below are verified from your uploaded <em>Tas-heel</em> books — upload your <em>Essentials of a Muslim</em> pages anytime or add duas in the Parent Dashboard!</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-dua-memory" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">🧠 Play Dua Memory Game</button>
+              <span id="duas-progress-pill" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white font-extrabold text-xs">0 Memorised</span>
+            </div>
+          </div>
+          <div id="duas-cat-bar" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="duas-memory-stage" class="hidden islamic-card p-5 space-y-3"></div>
+        <div id="duas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
       <!-- Subpanel 1: Towards Reading the Qur'an Part One (41 Phonic Lessons) -->
@@ -510,11 +654,14 @@
             <div class="flex items-center gap-2 flex-wrap">
               <button id="btn-n99-play" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">▶ Play Group</button>
               <button id="btn-n99-stop" type="button" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold text-xs">⏹ Stop</button>
+              <button id="btn-n99-match" type="button" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs">🎯 Meaning Match</button>
+              <button id="btn-n99-mem" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs">🧠 Memory Cards</button>
               <span id="n99-progress-pill" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-950 font-extrabold text-xs">0 / 99 Practised</span>
             </div>
           </div>
           <div id="n99-group-bar" class="flex flex-wrap gap-1.5"></div>
         </div>
+        <div id="n99-game-stage" class="hidden islamic-card p-5 space-y-3"></div>
         <div id="n99-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
@@ -761,6 +908,94 @@
           </div>
         </div>
       </div>
+
+      <!-- TWO WORLDS SEPARATED SUMMARY + TIME TRACKING + SECTION TOGGLES -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="uni-card p-5 border-sky-300 space-y-2">
+          <h3 class="text-lg font-extrabold text-sky-900">🌍 World 1: General Learning World Overview</h3>
+          <div id="p-world1-summary" class="text-xs sm:text-sm font-bold text-slate-700 space-y-1"></div>
+        </div>
+        <div class="uni-card p-5 border-emerald-300 space-y-2">
+          <h3 class="text-lg font-extrabold text-emerald-900">🕌 World 2: Islamic World Overview</h3>
+          <div id="p-world2-summary" class="text-xs sm:text-sm font-bold text-slate-700 space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- PARENT SECTION VISIBILITY CONTROLS -->
+      <div class="uni-card p-5 space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🎛️ Manage Learning Sections (Enable / Disable for Child)</h3>
+        <div id="p-section-toggles" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- ISLAMIC MANNERS PROGRESS & PARENT REAL-LIFE OBSERVATIONS -->
+      <div class="uni-card p-5 border-pink-200 space-y-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🌸 Islamic Manners Progress &amp; Real-Life Parent Observations</h3>
+          <p class="text-xs font-semibold text-slate-500">Game activities only mark <em>Learning about it / Practising / Understanding</em> — never real-life mastery! Record your own real-life observations below.</p>
+        </div>
+        <div id="p-manners-table" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- EVERYDAY DUAS (ESSENTIALS OF A MUSLIM) PARENT MANAGER -->
+      <div class="uni-card p-5 border-indigo-200 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🤲 Everyday Duas (Essentials of a Muslim) — Parent Memorisation &amp; Custom Adder</h3>
+            <p class="text-xs font-semibold text-slate-500">Only parents can mark a dua as Memorised. Add exact duas from your <em>Essentials of a Muslim</em> syllabus below!</p>
+          </div>
+        </div>
+        <div id="p-duas-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        <div class="p-3 rounded-2xl bg-indigo-50/60 border border-indigo-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <input id="p-dua-title" type="text" placeholder="Dua title (e.g. Waking Up)" class="px-3 py-2 rounded-xl border text-xs font-bold" />
+          <input id="p-dua-ar" type="text" dir="rtl" placeholder="Arabic text" class="px-3 py-2 rounded-xl border text-xs font-bold rtl-arabic" />
+          <input id="p-dua-tr" type="text" placeholder="Transliteration" class="px-3 py-2 rounded-xl border text-xs font-bold" />
+          <input id="p-dua-en" type="text" placeholder="Simple English meaning" class="px-3 py-2 rounded-xl border text-xs font-bold" />
+          <button id="btn-p-add-dua" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">➕ Add Dua to Syllabus</button>
+        </div>
+      </div>
+
+      <!-- PARENT ARABIC AUDIO QUALITY CONTROL STUDIO -->
+      <div class="uni-card p-5 border-emerald-300 space-y-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-emerald-950">🎙️ Arabic Audio Quality Control Studio (Verified Human Recordings Only)</h3>
+          <p class="text-xs font-semibold text-slate-600">To protect accurate Arabic pronunciation, robotic browser text-to-speech is <strong>disabled</strong> for all Arabic items. All 21 Surahs use verified Qari MP3s. For 99 Names, Qur'an Reader letters/lessons, and Duas, upload an <code>.mp3/.wav/.m4a</code> recording or record directly with a qualified teacher's voice, enter the source, and mark <strong>Approved</strong>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="p-audio-cat" class="px-3 py-2 rounded-xl border-2 border-emerald-200 text-xs font-extrabold">
+            <option value="names99">Asma-ul-Husna (99 Names)</option>
+            <option value="duas">Everyday Duas</option>
+            <option value="letters">Arabic Alphabet (28 Letters)</option>
+          </select>
+          <span id="p-audio-approved-count" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs">0 Approved</span>
+        </div>
+        <div id="p-audio-studio-list" class="max-h-[340px] overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+
+      <!-- PERMANENT PROGRESS: CLOUD SYNC (SUPABASE) & BACKUP/RESTORE -->
+      <div class="uni-card p-5 border-amber-300 bg-amber-50/40 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">☁️ Permanent Saved Progress &amp; Cross-Device Cloud Sync</h3>
+            <p class="text-xs font-semibold text-slate-600">Progress saves automatically to <strong>IndexedDB + LocalStorage</strong> after every activity. Connect a free Supabase project below for automatic cross-device sync across iPad, phone, and computer — or use 1-tap Backup &amp; Restore anytime.</p>
+          </div>
+          <span id="p-sync-status" class="px-3 py-1 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900">💾 Local + IndexedDB Active</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <input id="p-sb-url" type="url" placeholder="Supabase Project URL (https://xxx.supabase.co)" class="px-3 py-2 rounded-xl border text-xs font-bold bg-white" />
+          <input id="p-sb-key" type="password" placeholder="Supabase Anon Public Key" class="px-3 py-2 rounded-xl border text-xs font-bold bg-white" />
+          <input id="p-sb-code" type="text" placeholder="Family Sync Code (e.g. sarah-family-2026)" class="px-3 py-2 rounded-xl border text-xs font-bold bg-white" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-sb-save" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs">☁️ Save &amp; Sync Now</button>
+          <button id="btn-sb-pull" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">⬇️ Pull Latest From Cloud</button>
+          <button id="btn-backup-json" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs">💾 Download Full Backup (.json)</button>
+          <label class="px-4 py-2 rounded-xl bg-white border-2 border-slate-300 hover:border-sky-500 text-slate-800 font-extrabold text-xs cursor-pointer">
+            📂 Restore From Backup (.json)
+            <input id="inp-restore-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
     </section>
   </main>
 
@@ -897,6 +1132,11 @@
     const DAILY_WORKSHEETS = {"numeracy": [{"id": "NW1", "title": "Number Line Hops (0 to 20)", "icon": "🐸", "tag": "Number Line", "desc": "Hop forward and backward on the number line to solve 6 sums up to 20!", "qs": [{"type": "numline", "max": 20, "start": 7, "step": 4, "prompt": "Start at 7 and hop FORWARD 4 spaces. Where do you land? (7 + 4 = ?)", "opts": ["11", "10", "12", "9"], "ans": "11"}, {"type": "numline", "max": 20, "start": 9, "step": 6, "prompt": "Start at 9 and hop FORWARD 6 spaces. Where do you land? (9 + 6 = ?)", "opts": ["15", "14", "16", "13"], "ans": "15"}, {"type": "numline", "max": 20, "start": 14, "step": -5, "prompt": "Start at 14 and hop BACKWARD 5 spaces. Where do you land? (14 − 5 = ?)", "opts": ["9", "8", "10", "11"], "ans": "9"}, {"type": "numline", "max": 20, "start": 12, "step": 7, "prompt": "Start at 12 and hop FORWARD 7 spaces. Where do you land? (12 + 7 = ?)", "opts": ["19", "18", "20", "17"], "ans": "19"}, {"type": "numline", "max": 20, "start": 18, "step": -6, "prompt": "Start at 18 and hop BACKWARD 6 spaces. Where do you land? (18 − 6 = ?)", "opts": ["12", "11", "13", "14"], "ans": "12"}, {"type": "numline", "max": 20, "start": 11, "step": 9, "prompt": "Start at 11 and hop FORWARD 9 spaces. Where do you land? (11 + 9 = ?)", "opts": ["20", "19", "18", "17"], "ans": "20"}]}, {"id": "NW2", "title": "Number Bonds 1 to 5 — Adding Machine Robot", "icon": "🤖", "tag": "Number Bonds 1–5", "desc": "From your Number Bonds 1 to 5 Activity Booklet! Help the Robot complete all 6 bonds to 5!", "qs": [{"type": "bonds5", "left": 4, "right": 1, "visual": "🟠🟠🟠🟠 + 🟠 = ?", "prompt": "Robot Adding Machine: 4 + 1 = ?", "opts": ["5", "4", "3", "6"], "ans": "5"}, {"type": "bonds5", "left": 2, "right": 3, "visual": "🟡🟡 + 🟡🟡🟡 = ?", "prompt": "Robot Adding Machine: 2 + 3 = ?", "opts": ["5", "4", "6", "3"], "ans": "5"}, {"type": "bonds5", "left": 3, "right": 2, "visual": "🟢🟢🟢 + [ ? ] = 5", "prompt": "Find the missing bond to make 5: 3 + ? = 5", "opts": ["2", "3", "1", "4"], "ans": "2"}, {"type": "bonds5", "left": 1, "right": 4, "visual": "🟣 + [ ? ] = 5", "prompt": "Find the missing bond to make 5: 1 + ? = 5", "opts": ["4", "3", "2", "5"], "ans": "4"}, {"type": "bonds5", "left": 0, "right": 5, "visual": "[ ? ] + 🩷🩷🩷🩷🩷 = 5", "prompt": "Find the missing bond to make 5: ? + 5 = 5", "opts": ["0", "1", "5", "2"], "ans": "0"}, {"type": "bonds5", "left": 5, "right": 0, "visual": "🔵🔵🔵🔵🔵 + 0 = ?", "prompt": "Robot Adding Machine: 5 + 0 = ?", "opts": ["5", "0", "4", "1"], "ans": "5"}]}, {"id": "NW3", "title": "Number Line Super Jumps (0 to 30)", "icon": "🦘", "tag": "Number Line 30", "desc": "Accelerated jumps up to 30! Practise bigger addition & subtraction hops on the number line.", "qs": [{"type": "numline", "max": 30, "start": 16, "step": 7, "prompt": "Start at 16 and hop FORWARD 7 spaces. (16 + 7 = ?)", "opts": ["23", "22", "24", "21"], "ans": "23"}, {"type": "numline", "max": 30, "start": 25, "step": -8, "prompt": "Start at 25 and hop BACKWARD 8 spaces. (25 − 8 = ?)", "opts": ["17", "16", "18", "19"], "ans": "17"}, {"type": "numline", "max": 30, "start": 19, "step": 9, "prompt": "Start at 19 and hop FORWARD 9 spaces. (19 + 9 = ?)", "opts": ["28", "27", "29", "26"], "ans": "28"}, {"type": "numline", "max": 30, "start": 30, "step": -11, "prompt": "Start at 30 and hop BACKWARD 11 spaces. (30 − 11 = ?)", "opts": ["19", "20", "18", "21"], "ans": "19"}, {"type": "numline", "max": 30, "start": 14, "step": 12, "prompt": "Start at 14 and hop FORWARD 12 spaces. (14 + 12 = ?)", "opts": ["26", "25", "27", "24"], "ans": "26"}, {"type": "numline", "max": 30, "start": 22, "step": -9, "prompt": "Start at 22 and hop BACKWARD 9 spaces. (22 − 9 = ?)", "opts": ["13", "14", "12", "15"], "ans": "13"}]}, {"id": "NW4", "title": "Number Bonds to 5 — Stories, Bears & Bottles", "icon": "🧸", "tag": "Number Bonds 1–5", "desc": "Beach shells, Five in a Bed teddy bears, Five Green Bottles & Jack and the Beanstalk bonds to 5!", "qs": [{"type": "quiz", "visual": "🐚🩷🩷🩷 + 🐚🔵🔵 = 5", "prompt": "There are 5 shells on the beach. 3 are pink and 2 are blue. Which number sentence matches?", "opts": ["3 + 2 = 5", "4 + 2 = 5", "1 + 3 = 5", "5 + 2 = 5"], "ans": "3 + 2 = 5"}, {"type": "quiz", "visual": "🛏️ 🧸🧸🧸 | 🧸🧸 fell out", "prompt": "Five in a Bed! 3 teddy bears are in the bed and 2 fell out. How many teddy bears altogether?", "opts": ["5 teddy bears (3 + 2 = 5)", "4 teddy bears", "6 teddy bears", "3 teddy bears"], "ans": "5 teddy bears (3 + 2 = 5)"}, {"type": "quiz", "visual": "🍾🍾 on the wall | ? fell off", "prompt": "Five Green Bottles! Only 2 green bottles are left on the wall. How many fell off? (2 + ? = 5)", "opts": ["3 bottles", "2 bottles", "4 bottles", "1 bottle"], "ans": "3 bottles"}, {"type": "quiz", "visual": "🎩🟣 + 🎩🟡🟡🟡🟡 = 5", "prompt": "I have 5 hats: 1 is purple and 4 are yellow. Which bond to 5 is this?", "opts": ["1 + 4 = 5", "2 + 4 = 5", "1 + 3 = 5", "3 + 3 = 5"], "ans": "1 + 4 = 5"}, {"type": "quiz", "visual": "⚽ Red: 2 • Blue: 3", "prompt": "In a football match, the red team scored 2 goals and the blue team scored 3 goals. Total goals?", "opts": ["5 goals", "4 goals", "6 goals", "3 goals"], "ans": "5 goals"}, {"type": "quiz", "visual": "🫘 Jack & Beanstalk: 1 🐄 + 4 🫘", "prompt": "Jack I Spy! 1 cow plus 4 magic beans equals how many altogether?", "opts": ["5", "4", "6", "3"], "ans": "5"}]}, {"id": "NW5", "title": "120 Chart Skip-Counting (2s, 10s, 5s & 3s)", "icon": "🔢", "tag": "Accelerated Diamond", "desc": "Build from counting in 2s and 10s up to 5s, 3s, and numbers all the way to 120!", "qs": [{"type": "quiz", "visual": "2, 4, 6, 8, 10, ?", "prompt": "Count in 2s! Which number comes right after 10?", "opts": ["12", "11", "14", "15"], "ans": "12"}, {"type": "quiz", "visual": "70, 80, 90, 100, ?", "prompt": "Count in 10s past 100! Which number comes right after 100?", "opts": ["110", "101", "120", "105"], "ans": "110"}, {"type": "quiz", "visual": "5, 10, 15, 20, ?", "prompt": "Count in 5s! Which number comes next after 20?", "opts": ["25", "22", "30", "21"], "ans": "25"}, {"type": "quiz", "visual": "3, 6, 9, 12, ?", "prompt": "Count in 3s! Jump 3 forward from 12:", "opts": ["15", "14", "16", "13"], "ans": "15"}, {"type": "quiz", "visual": "100, 110, ?", "prompt": "Count in 10s to the end of your 120 chart! What comes after 110?", "opts": ["120", "111", "115", "130"], "ans": "120"}, {"type": "quiz", "visual": "14, 16, 18, ?, 22", "prompt": "Which EVEN number is missing when counting in 2s?", "opts": ["20", "19", "21", "17"], "ans": "20"}]}, {"id": "NW6", "title": "Accelerated Diamond: Bonds to 10, >, < & Rand", "icon": "💎", "tag": "Grade 1 Bridge", "desc": "Shine like a diamond! Number bonds to 10, greater/less than, doubling, and South African Rand!", "qs": [{"type": "quiz", "visual": "6 + [ ? ] = 10", "prompt": "Number Bond to 10! What number goes with 6 to make 10?", "opts": ["4", "5", "3", "6"], "ans": "4"}, {"type": "quiz", "visual": "27  [ ? ]  19", "prompt": "Which crocodile sign makes this true: 27 ___ 19?", "opts": ["> (greater than)", "< (less than)", "= (equal to)", "+ (plus)"], "ans": "> (greater than)"}, {"type": "quiz", "visual": "🌟🌟🌟🌟🌟🌟 + 🌟🌟🌟🌟🌟🌟", "prompt": "What is DOUBLE 6? (6 + 6)", "opts": ["12", "10", "14", "11"], "ans": "12"}, {"type": "quiz", "visual": "💵 R20 − 🍎 R12 = ?", "prompt": "You buy fruit for R12 and pay with a R20 note. How much change do you get?", "opts": ["R8", "R10", "R6", "R5"], "ans": "R8"}, {"type": "quiz", "visual": "7 + [ ? ] = 10", "prompt": "Number Bond to 10! What number goes with 7 to make 10?", "opts": ["3", "2", "4", "5"], "ans": "3"}, {"type": "quiz", "visual": "Odd or Even? 23", "prompt": "Is the number 23 ODD or EVEN?", "opts": ["Odd (ends in 3)", "Even", "Zero", "Ten"], "ans": "Odd (ends in 3)"}]}], "literacy": [{"id": "LW1", "title": "Sarah's Sight Words Sprint 1", "icon": "⭐", "tag": "Sight Words", "desc": "Read and match Sarah's favourite words: The, this, is, a, I, am, Sarah, mama, papa, love!", "qs": [{"type": "quiz", "visual": "👧 ___ am Sarah.", "prompt": "Which word finishes the sentence: '___ am Sarah.'?", "opts": ["I", "cow", "rat", "no"], "ans": "I"}, {"type": "quiz", "visual": "❤️ I ___ mama and papa.", "prompt": "Which word fits in the gap: 'I ___ mama and papa.'?", "opts": ["love", "rat", "fat", "at"], "ans": "love"}, {"type": "quiz", "visual": "👩 ___ is my mama.", "prompt": "Which word starts the sentence: '___ is my mama.'?", "opts": ["This", "No", "Big", "Cow"], "ans": "This"}, {"type": "quiz", "visual": "👨 This ___ my papa.", "prompt": "Which little word belongs in the middle: 'This ___ my papa.'?", "opts": ["is", "am", "cow", "dog"], "ans": "is"}, {"type": "quiz", "visual": "📖 'Sarah'", "prompt": "Tap the word that spells your name: SARAH!", "opts": ["Sarah", "Mama", "Papa", "This"], "ans": "Sarah"}, {"type": "quiz", "visual": "🐶 This is ___ dog.", "prompt": "Which word completes: 'This is ___ dog.'?", "opts": ["my", "am", "no", "is"], "ans": "my"}]}, {"id": "LW2", "title": "Sarah's Sight Words Sprint 2 (Animals!)", "icon": "🐱", "tag": "Sight Words", "desc": "Master dog, cat, at, my, no, cow, big, fat, rat in fun reading sentences!", "qs": [{"type": "quiz", "visual": "🐄 This is a ___ cow.", "prompt": "Which describing word fits: 'This is a ___ cow.'?", "opts": ["big", "am", "is", "at"], "ans": "big"}, {"type": "quiz", "visual": "🐀 Look ___ the rat!", "prompt": "Which word finishes: 'Look ___ the rat!'?", "opts": ["at", "my", "no", "am"], "ans": "at"}, {"type": "quiz", "visual": "🐱 The ___ is fat.", "prompt": "Which animal rhymes with fat and rat?", "opts": ["cat", "dog", "cow", "papa"], "ans": "cat"}, {"type": "quiz", "visual": "🚫 ___, rat, ___!", "prompt": "Which word tells the cheeky rat to stop?", "opts": ["No", "Love", "Am", "This"], "ans": "No"}, {"type": "quiz", "visual": "🐶 I love my ___.", "prompt": "Tap the word that matches the puppy picture!", "opts": ["dog", "cow", "rat", "cat"], "ans": "dog"}, {"type": "quiz", "visual": "🐄 Moo! Find the word!", "prompt": "Which word says COW?", "opts": ["cow", "cat", "dog", "fat"], "ans": "cow"}]}, {"id": "LW3", "title": "Word Families: -at, -og & -ig Rhymes", "icon": "🎩", "tag": "Phonics Bridge", "desc": "Build new reading words from cat, rat, fat, dog, and big!", "qs": [{"type": "quiz", "visual": "c + at = cat • r + at = ?", "prompt": "If c-a-t spells cat, what does r-a-t spell?", "opts": ["rat", "dog", "cow", "big"], "ans": "rat"}, {"type": "quiz", "visual": "cat • rat • fat • ?", "prompt": "Which NEW word also belongs in the -at family?", "opts": ["hat", "dog", "cow", "sun"], "ans": "hat"}, {"type": "quiz", "visual": "d + og = dog • l + og = ?", "prompt": "Change the d in dog to l! What word do you get?", "opts": ["log", "cat", "pig", "rat"], "ans": "log"}, {"type": "quiz", "visual": "b + ig = big • p + ig = ?", "prompt": "Change the b in big to p! Which pink farm animal is that?", "opts": ["pig", "cow", "cat", "rat"], "ans": "pig"}, {"type": "quiz", "visual": "m + at = ?", "prompt": "Blend the sounds m - a - t together!", "opts": ["mat", "dog", "big", "no"], "ans": "mat"}, {"type": "quiz", "visual": "🐱 cat • 🐀 rat • 🐶 dog", "prompt": "Which word does NOT rhyme with cat and rat?", "opts": ["dog", "fat", "mat", "hat"], "ans": "dog"}]}, {"id": "LW4", "title": "Sentence Builder & Reading Detective", "icon": "🔍", "tag": "Accelerated Diamond", "desc": "Read full sentences and answer detective questions like a Grade 1 reader!", "qs": [{"type": "quiz", "visual": "📖 'This is my big dog. My dog is at the cow.'", "prompt": "Where is the big dog?", "opts": ["At the cow", "On the moon", "In a cup", "At a tree"], "ans": "At the cow"}, {"type": "quiz", "visual": "📖 'I am Sarah. I love my mama and my papa.'", "prompt": "Who does Sarah love?", "opts": ["Her mama and papa", "A big rat", "Nobody", "A rock"], "ans": "Her mama and papa"}, {"type": "quiz", "visual": "📖 'No, fat rat! Do not sit on my cat!'", "prompt": "What is sitting on the cat?", "opts": ["The fat rat", "The big cow", "The dog", "A hat"], "ans": "The fat rat"}, {"type": "quiz", "visual": "🔤 Which sentence makes sense?", "prompt": "Pick the sentence that is written in the right order:", "opts": ["This is my big cat.", "Cat big my is this.", "Is this cat my big.", "My is big cat this."], "ans": "This is my big cat."}, {"type": "quiz", "visual": "🔊 Beginning sound of 'cow' and 'cat'", "prompt": "Which letter makes the starting /k/ sound in cow and cat?", "opts": ["c", "m", "d", "r"], "ans": "c"}, {"type": "quiz", "visual": "🔊 Ending sound of 'dog' and 'big'", "prompt": "Which letter makes the ending /g/ sound in dog and big?", "opts": ["g", "t", "s", "n"], "ans": "g"}]}]};
     /* Daily Mini-Books (Starting with Sarah's Known Sight Words) */
     const MINI_BOOKS = [{"id": "MB1", "level": "Level 1 • Sarah's Words", "title": "I Am Sarah", "icon": "👧", "color": "#EC4899", "focusWords": ["I", "am", "Sarah", "this", "is", "my", "mama", "papa", "love"], "pages": [{"emoji": "👧✨", "text": "I am Sarah."}, {"emoji": "👩💖", "text": "This is my mama."}, {"emoji": "👨💙", "text": "This is my papa."}, {"emoji": "🏡❤️", "text": "I love mama and papa."}, {"emoji": "🤗🌟", "text": "Mama and papa love Sarah!"}], "qs": [{"q": "Who is the star of this mini-book?", "opts": ["Sarah", "A rat", "A cow", "A frog"], "ans": "Sarah"}, {"q": "Who does Sarah love?", "opts": ["Mama and papa", "A fat rat", "Nobody", "A hat"], "ans": "Mama and papa"}, {"q": "Finish the sentence from page 2: 'This is my ___.'", "opts": ["mama", "cow", "rat", "no"], "ans": "mama"}]}, {"id": "MB2", "level": "Level 1 • Sarah's Words", "title": "My Big Fat Cat", "icon": "🐱", "color": "#F59E0B", "focusWords": ["This", "is", "my", "cat", "big", "fat", "I", "love", "the"], "pages": [{"emoji": "🐱", "text": "This is my cat."}, {"emoji": "🐱🌟", "text": "My cat is big."}, {"emoji": "🐱🥣", "text": "My cat is fat."}, {"emoji": "👧🐱", "text": "I love my big fat cat."}, {"emoji": "💤🐱", "text": "The big fat cat is at my mat!"}], "qs": [{"q": "What animal is in this story?", "opts": ["A big fat cat", "A big cow", "A tiny ant", "A blue bird"], "ans": "A big fat cat"}, {"q": "Which two words describe the cat?", "opts": ["Big and fat", "No and at", "Papa and mama", "Small and wet"], "ans": "Big and fat"}, {"q": "Does Sarah love her cat?", "opts": ["Yes, she loves her big fat cat!", "No, she does not", "She has no cat", "It is a cow"], "ans": "Yes, she loves her big fat cat!"}]}, {"id": "MB3", "level": "Level 1 • Sarah's Words", "title": "No, Rat, No!", "icon": "🐀", "color": "#8B5CF6", "focusWords": ["This", "is", "a", "rat", "the", "at", "my", "cat", "no", "big", "fat"], "pages": [{"emoji": "🐀", "text": "This is a rat."}, {"emoji": "🐀👀", "text": "The rat is big and fat."}, {"emoji": "🐀➡️🐱", "text": "The fat rat is at my cat!"}, {"emoji": "👧🚫", "text": "No, rat, no!"}, {"emoji": "🐶💨", "text": "My dog is at the rat. No, rat, no!"}], "qs": [{"q": "Who came up to the cat?", "opts": ["A big fat rat", "A cow", "Papa", "A hen"], "ans": "A big fat rat"}, {"q": "What did Sarah say to the rat?", "opts": ["No, rat, no!", "I am a cow!", "Hello rat!", "Sit on my cat!"], "ans": "No, rat, no!"}, {"q": "Which pet helped chase the rat away?", "opts": ["My dog", "A cow", "A fish", "A duck"], "ans": "My dog"}]}, {"id": "MB4", "level": "Level 1 • Sarah's Words", "title": "My Dog and the Big Cow", "icon": "🐄", "color": "#10B981", "focusWords": ["I", "love", "my", "dog", "this", "is", "a", "big", "cow", "at", "the", "no"], "pages": [{"emoji": "🐶❤️", "text": "I love my dog."}, {"emoji": "🐄🌿", "text": "This is a big cow."}, {"emoji": "🐶➡️🐄", "text": "My dog is at the big cow."}, {"emoji": "👧✋", "text": "No, dog, no! The cow is big!"}, {"emoji": "👧🐶🐄", "text": "Sarah, my dog, and the big cow are happy!"}], "qs": [{"q": "What big farm animal did the dog visit?", "opts": ["A big cow", "A fat rat", "A tiny bee", "A cat"], "ans": "A big cow"}, {"q": "Why did Sarah say 'No, dog, no!'?", "opts": ["Because the cow is very big", "Because the cow is a rat", "Because it was raining", "Because it was bedtime"], "ans": "Because the cow is very big"}, {"q": "How did everyone feel at the end?", "opts": ["Happy!", "Angry", "Lost", "Sleepy"], "ans": "Happy!"}]}, {"id": "MB5", "level": "Level 2 • +New Words (red, hen, sun, run)", "title": "Sarah and the Red Hen", "icon": "🐔", "color": "#EF4444", "focusWords": ["Sarah", "red", "hen", "sun", "run", "cat", "dog", "love"], "pages": [{"emoji": "☀️", "text": "The big sun is up."}, {"emoji": "🐔❤️", "text": "This is my red hen."}, {"emoji": "🐔🏃", "text": "The red hen can run fast!"}, {"emoji": "🐱🐶", "text": "My cat and my dog look at the red hen."}, {"emoji": "👧🐔", "text": "I am Sarah, and I love my red hen!"}], "qs": [{"q": "What colour is Sarah's hen?", "opts": ["Red", "Blue", "Green", "Purple"], "ans": "Red"}, {"q": "What can the red hen do?", "opts": ["Run fast", "Drive a bus", "Swim in the sea", "Fly to Mars"], "ans": "Run fast"}, {"q": "What is up in the sky on page 1?", "opts": ["The big sun", "The snow", "A hat", "A rat"], "ans": "The big sun"}]}, {"id": "MB6", "level": "Level 2 • +New Words (pig, mud, tub, fun)", "title": "The Big Pig in the Mud", "icon": "🐷", "color": "#F97316", "focusWords": ["big", "pig", "mud", "tub", "fun", "no", "mama", "papa"], "pages": [{"emoji": "🐷", "text": "This is a big fat pig."}, {"emoji": "🐷🟤", "text": "The big pig is in the mud!"}, {"emoji": "👩👨", "text": "Mama and papa say: No, pig, no!"}, {"emoji": "🛁🫧", "text": "The pig hops in the big tub."}, {"emoji": "🐷✨", "text": "Now the pig is clean and has fun!"}], "qs": [{"q": "Where did the big fat pig go first?", "opts": ["In the mud", "In a tree", "In a car", "On a bed"], "ans": "In the mud"}, {"q": "How did the pig get clean?", "opts": ["It hopped in the big tub", "It ate a hat", "It ran to the cow", "It slept in the mud"], "ans": "It hopped in the big tub"}, {"q": "Who said 'No, pig, no!'?", "opts": ["Mama and papa", "The cat", "The rat", "The sun"], "ans": "Mama and papa"}]}, {"id": "MB7", "level": "Level 3 • Accelerated Reader", "title": "Ten Frogs at the Pond", "icon": "🐸", "color": "#06B6D4", "focusWords": ["ten", "frogs", "pond", "hop", "two", "four", "six", "eight"], "pages": [{"emoji": "🐸🐸", "text": "Sarah sees two frogs hop at the pond."}, {"emoji": "🐸🐸🐸🐸", "text": "Two more hop in! Now there are four frogs."}, {"emoji": "🐸×6", "text": "Two more hop in! Count in twos: two, four, six!"}, {"emoji": "🐸×8", "text": "Two more hop in! Eight green frogs sing!"}, {"emoji": "🐸×10", "text": "Two more hop in! Ten happy frogs at the pond!"}], "qs": [{"q": "How did Sarah count the frogs at the pond?", "opts": ["In twos: 2, 4, 6, 8, 10", "In hundreds", "Backwards from 50", "She did not count"], "ans": "In twos: 2, 4, 6, 8, 10"}, {"q": "How many frogs were at the pond at the very end?", "opts": ["Ten frogs", "Three frogs", "One frog", "Twenty frogs"], "ans": "Ten frogs"}, {"q": "Where were the frogs hopping?", "opts": ["At the pond", "In the kitchen", "On the moon", "In a shoe"], "ans": "At the pond"}]}, {"id": "MB8", "level": "Level 3 • Accelerated Reader", "title": "Sarah's Pizza Star Adventure", "icon": "🍕", "color": "#E11D48", "focusWords": ["Sarah", "stars", "read", "count", "big", "pizza", "love", "mama", "papa"], "pages": [{"emoji": "👧📖", "text": "I am Sarah. I read a mini-book every day!"}, {"emoji": "🔢✨", "text": "I count in twos, fives, and tens all the way to 120!"}, {"emoji": "⭐🌟", "text": "Three days in a row earns me a shining Big Star!"}, {"emoji": "🌟×5", "text": "Five Big Stars means a special celebration!"}, {"emoji": "🍕❤️", "text": "Pizza time with mama and papa! I love to learn, read, and grow!"}], "qs": [{"q": "How many days in a row earn Sarah a Big Star?", "opts": ["3 days in a row", "100 days", "1 minute", "20 days"], "ans": "3 days in a row"}, {"q": "How many Big Stars unlock a Pizza Reward?", "opts": ["5 Big Stars", "1 Big Star", "50 Big Stars", "2 Big Stars"], "ans": "5 Big Stars"}, {"q": "What can Sarah count all the way up to?", "opts": ["120", "3", "7", "2"], "ans": "120"}]}];
+
+
+    const MANNERS_SKILLS = [{"id": "mn_sharing", "name": "Sharing", "icon": "🧸"}, {"id": "mn_speech", "name": "Respectful Speech", "icon": "💬"}, {"id": "mn_greetings", "name": "Greetings (Salaam)", "icon": "🤝"}, {"id": "mn_eating", "name": "Eating Manners", "icon": "🍽️"}, {"id": "mn_parents", "name": "Respecting Parents", "icon": "❤️"}, {"id": "mn_teachers", "name": "Respecting Teachers", "icon": "🏫"}, {"id": "mn_clean", "name": "Cleanliness", "icon": "🧼"}, {"id": "mn_honesty", "name": "Honesty", "icon": "💎"}, {"id": "mn_kindness", "name": "Kindness", "icon": "🌸"}, {"id": "mn_friendship", "name": "Good Friendship", "icon": "🌈"}];
+    const MANNERS_TOPICS = [{"id": "MT1", "skillId": "mn_sharing", "title": "Sharing Is Caring", "icon": "🧸", "color": "#EC4899", "summary": "Learning to share toys, take turns on the playground, share classroom crayons, offer help, and ask gently instead of grabbing.", "demo": {"title": "Animated Demo: Two Friends & One Red Truck", "scene": "On the play mat, there is one shiny red truck.", "charA": {"name": "Amina", "emoji": "👧😊", "action": "Says warmly: 'Would you like to build a road together? You can push the truck first, then it's my turn!'", "good": true}, "charB": {"name": "Grumpy Grabber", "emoji": "😠🚗", "action": "Snatches the truck away without asking and shouts: 'Mine! Go away!'", "good": false}, "why": "When we share and take turns like Amina, both friends smile, play lasts longer, and Allah loves generous hearts!"}, "scenarios": [{"q": "You are colouring with the blue crayon and your classmate needs blue for the sky. What would you do?", "opts": ["Say 'Here you go, we can take turns using the blue crayon!'", "Hide all the crayons under your desk", "Snap the crayon in half", "Ignore your classmate"], "ans": "Say 'Here you go, we can take turns using the blue crayon!'"}, {"q": "Two children want to go on the swing at the same time. What is the fairest way?", "opts": ["Take turns — count 10 pushes each so everyone gets a happy turn", "Push the other child off the swing", "Stand in front of the swing and shout", "Run away crying without talking"], "ans": "Take turns — count 10 pushes each so everyone gets a happy turn"}], "sortItems": [{"text": "Offering half your blocks to a friend", "kind": true}, {"text": "Grabbing a toy straight out of someone's hands", "kind": false}, {"text": "Waiting patiently for your turn on the slide", "kind": true}, {"text": "Refusing to let anyone near the classroom puzzles", "kind": false}], "roleplay": ["May I please have a turn when you are finished?", "Would you like to play with my blocks together?", "Here you go, friend — sharing makes playtime twice as fun!"], "dailyMission": "Share one toy, snack, or crayon with someone today with a big smile!", "reflection": "Did you share something or take turns kindly today?"}, {"id": "MT2", "skillId": "mn_speech", "title": "Speaking Respectfully", "icon": "💬", "color": "#8B5CF6", "summary": "Using kind words, speaking softly without shouting, listening when others speak, saying Please, Thank you, Jazaakallaah, and saying Sorry when we make a mistake.", "demo": {"title": "Animated Demo: Asking for Water", "scene": "Mama is busy cooking supper and you feel thirsty.", "charA": {"name": "Polite Yusuf", "emoji": "👦🌸", "action": "Waits for a pause and says softly: 'Mama, may I please have a glass of water? Jazaakallaah!'", "good": true}, "charB": {"name": "Shouting Sam", "emoji": "😤📢", "action": "Interrupts loudly: 'Give me water RIGHT NOW!'", "good": false}, "why": "Soft, polite words make parents and teachers feel loved and respected. A kind word is a beautiful charity in Islam!"}, "scenarios": [{"q": "You accidentally bump into your friend and their tower of blocks falls down. What should you say?", "opts": ["'I am so sorry! Let me help you build it back up!'", "'It's your fault!'", "Laugh and walk away", "Knock down the rest of the blocks"], "ans": "'I am so sorry! Let me help you build it back up!'"}, {"q": "Your teacher is explaining an activity to the class. What is respectful speech behaviour?", "opts": ["Listen quietly with eyes on the teacher, and raise your hand to speak", "Talk loudly over the teacher", "Shout out without waiting", "Make funny noises"], "ans": "Listen quietly with eyes on the teacher, and raise your hand to speak"}], "sortItems": [{"text": "Saying 'Please' and 'Jazaakallaah' with a smile", "kind": true}, {"text": "Shouting at your brother or sister", "kind": false}, {"text": "Saying 'I am sorry' when you make a mistake", "kind": true}, {"text": "Interrupting while Mama is speaking", "kind": false}], "roleplay": ["Excuse me, may I please ask a question?", "Jazaakallaah khayran — thank you so much!", "I am sorry for my mistake. I will be more careful next time."], "dailyMission": "Use 'Please' and 'Thank you' or 'Jazaakallaah' at least 3 times today!", "reflection": "Did you use gentle, respectful words when speaking today?"}, {"id": "MT3", "skillId": "mn_greetings", "title": "Everyday Islamic Manners", "icon": "🌙", "color": "#059669", "summary": "Greeting with Assalamu Alaikum, saying Bismillaah before eating and Alhamdulillaah after, eating with the right hand, covering our mouth when coughing/sneezing, asking permission, and being gentle with animals and elders.", "demo": {"title": "Animated Demo: Mealtime & Greetings", "scene": "Grandpa visits for lunch and sits at the table.", "charA": {"name": "Kind Sarah", "emoji": "👧🍽️", "action": "Greets 'Assalamu Alaikum Grandpa!', washes hands, says 'Bismillaah', eats neatly with her right hand, and says 'Alhamdulillaah' when finished!", "good": true}, "charB": {"name": "Rushed Rascal", "emoji": "😜🍔", "action": "Walks past Grandpa without greeting, grabs food with dirty hands while standing up!", "good": false}, "why": "Everyday Islamic manners turn simple moments — greeting, eating, sneezing, and caring for animals — into ways to earn Allah's love!"}, "scenarios": [{"q": "You feel a big sneeze coming while sitting near your friends. What should you do?", "opts": ["Cover your mouth and nose with a tissue or your elbow, then say Alhamdulillaah!", "Sneeze straight onto the table", "Sneeze on your friend's book", "Do nothing"], "ans": "Cover your mouth and nose with a tissue or your elbow, then say Alhamdulillaah!"}, {"q": "A little kitten walks into the garden looking thirsty. What do everyday Islamic manners teach?", "opts": ["Be gentle and ask an adult if you can give it a little bowl of clean water", "Chase and frighten the kitten", "Throw a pebble at it", "Pull its tail"], "ans": "Be gentle and ask an adult if you can give it a little bowl of clean water"}], "sortItems": [{"text": "Saying Assalamu Alaikum when entering a room", "kind": true}, {"text": "Starting to eat without washing hands or saying Bismillaah", "kind": false}, {"text": "Asking permission before borrowing someone's book", "kind": true}, {"text": "Being rough with a small pet or younger child", "kind": false}], "roleplay": ["Assalamu Alaikum! — Wa Alaikumus Salaam!", "Bismillaah before I eat, Alhamdulillaah when I finish!", "May I please come in?"], "dailyMission": "Be the very first person to say Assalamu Alaikum with a bright smile today!", "reflection": "Did you remember Bismillaah before eating and Assalamu Alaikum when greeting today?"}, {"id": "MT4", "skillId": "mn_parents", "title": "Respecting Parents and Teachers", "icon": "❤️", "color": "#E11D48", "summary": "Listening warmly to Mama, Papa, and teachers, following helpful instructions right away, helping tidy up at home, caring for school belongings, and showing appreciation.", "demo": {"title": "Animated Demo: Time to Pack Away", "scene": "Papa asks kindly: 'Please put your shoes on the rack and bring your reading bag.'", "charA": {"name": "Helpful Hero", "emoji": "🌟👟", "action": "Smiles and says: 'Yes, Papa!' and puts shoes neatly on the rack right away.", "good": true}, "charB": {"name": "Grumbling Gus", "emoji": "😒👟", "action": "Stomps feet and shouts: 'No! I don't want to!'", "good": false}, "why": "Parents and teachers work so hard to love, protect, and teach us. Listening politely and helping makes their hearts shine — and pleases Allah!"}, "scenarios": [{"q": "Mama just made your favourite supper and set the table. What is a loving way to show appreciation?", "opts": ["Say 'Jazaakallaah Mama, thank you for cooking!' and help carry your plate after", "Complain about the food", "Walk away without thanking her", "Leave a mess on purpose"], "ans": "Say 'Jazaakallaah Mama, thank you for cooking!' and help carry your plate after"}, {"q": "Your teacher hands you a clean workbook to take home. How do you show respect?", "opts": ["Keep it neat inside your bag and handle the pages gently", "Crumple the pages", "Leave it outside in the rain", "Draw scribbles over the cover"], "ans": "Keep it neat inside your bag and handle the pages gently"}], "sortItems": [{"text": "Answering 'Yes Mama' or 'Yes Teacher' politely", "kind": true}, {"text": "Rolling your eyes when asked to tidy up", "kind": false}, {"text": "Helping carry groceries or setting napkins on the table", "kind": true}, {"text": "Ignoring Papa when he calls your name", "kind": false}], "roleplay": ["Yes Mama, I am coming right away!", "Thank you Teacher for helping me learn today!", "Can I help you tidy the table, Papa?"], "dailyMission": "Do one surprise helpful job for Mama, Papa, or your teacher today without being asked!", "reflection": "Did you listen politely and help Mama, Papa, or your teacher today?"}, {"id": "MT5", "skillId": "mn_friendship", "title": "Good Friendship", "icon": "🌈", "color": "#0EA5E9", "summary": "Including children who are sitting alone, never teasing or bullying, helping friends, telling the truth, and solving small disagreements calmly.", "demo": {"title": "Animated Demo: New Child at Break Time", "scene": "A new classmate is sitting quietly by themselves on the bench.", "charA": {"name": "Friendly Zara", "emoji": "👧🤝", "action": "Walks over with a warm smile: 'Assalamu Alaikum! Would you like to join our game?'", "good": true}, "charB": {"name": "Leaving-Out Leo", "emoji": "🙄", "action": "Whispers to friends: 'Don't let the new kid play with us.'", "good": false}, "why": "Good friends make everyone feel welcome and safe. Nobody should ever feel left out or teased!"}, "scenarios": [{"q": "You and your best friend both want to be the leader in a game. How can good friends solve this calmly?", "opts": ["Take turns — one leads first round, the other leads next round!", "Shout and stop being friends forever", "Push your friend", "Say mean words"], "ans": "Take turns — one leads first round, the other leads next round!"}, {"q": "You see someone teasing a smaller child about their lunchbox. What should a good friend do?", "opts": ["Stand kindly beside the child, say 'Let's be kind!', and tell a teacher if needed", "Join in the teasing", "Laugh loudly", "Take their lunchbox"], "ans": "Stand kindly beside the child, say 'Let's be kind!', and tell a teacher if needed"}], "sortItems": [{"text": "Inviting a lonely classmate to play with you", "kind": true}, {"text": "Calling someone a hurtful nickname", "kind": false}, {"text": "Cheering when your friend does well", "kind": true}, {"text": "Refusing to play unless you always win", "kind": false}], "roleplay": ["Come play with us — there is room for you too!", "Let's take turns so we both have fun!", "Are you okay? Let me help you up!"], "dailyMission": "Say something encouraging or include someone kindly in a game today!", "reflection": "Did you treat a friend, brother, or sister with extra kindness today?"}, {"id": "MT6", "skillId": "mn_clean", "title": "Cleanliness and Personal Responsibility", "icon": "🧼", "color": "#14B8A6", "summary": "Keeping our bedroom tidy, packing away toys, washing hands with soap, keeping clothes and books neat, and remembering that cleanliness is part of faith in Islam.", "demo": {"title": "Animated Demo: After Playtime", "scene": "Blocks, crayons, and storybooks are spread across the bedroom rug.", "charA": {"name": "Tidy Tariq", "emoji": "👦✨", "action": "Sings a clean-up song, packs every block into the box, puts books upright on the shelf, and washes hands!", "good": true}, "charB": {"name": "Messy Max", "emoji": "🧸💥", "action": "Steps over the toys and leaves everything for Mama to pick up alone.", "good": false}, "why": "Islam teaches us that Allah loves cleanliness! Looking after our room, books, and hands shows responsibility and gratitude."}, "scenarios": [{"q": "You just finished playing outside in the garden and it is time for snack. What comes FIRST?", "opts": ["Wash your hands thoroughly with soap and water", "Eat straight away with muddy fingers", "Wipe mud on your shirt", "Skip washing"], "ans": "Wash your hands thoroughly with soap and water"}, {"q": "You finished reading your favourite mini-book. Where should you put it?", "opts": ["Close it gently and place it neatly back on the shelf or in your book bag", "Leave it open upside-down on the floor", "Step on it", "Drop it in the garden"], "ans": "Close it gently and place it neatly back on the shelf or in your book bag"}], "sortItems": [{"text": "Packing away toys as soon as playtime ends", "kind": true}, {"text": "Throwing sweet wrappers on the floor", "kind": false}, {"text": "Washing hands with soap before meals and after the toilet", "kind": true}, {"text": "Leaving wet towels and shoes scattered everywhere", "kind": false}], "roleplay": ["Cleanliness is part of our faith — let's make it sparkle!", "I packed my toys and books neatly in their homes!", "Soap, scrub, rinse, dry — clean hands ready to eat!"], "dailyMission": "Pack away your own toys or books neatly and keep your space sparkling today!", "reflection": "Did you wash your hands well and help keep your space tidy today?"}, {"id": "MT7", "skillId": "mn_honesty", "title": "Honesty and Good Character", "icon": "💎", "color": "#F59E0B", "summary": "Always telling the truth, admitting mistakes bravely, returning lost things, being trustworthy (like Al-Ameen!), patient, thankful, and kind even when nobody is watching.", "demo": {"title": "Animated Demo: The Spilled Juice", "scene": "Nobody else is in the kitchen when a cup of juice accidentally tips over.", "charA": {"name": "Truthful Sarah", "emoji": "👧💎", "action": "Goes straight to Mama and says bravely: 'Mama, I accidentally spilled the juice. Can I help wipe it up?'", "good": true}, "charB": {"name": "Hiding Harry", "emoji": "🙈", "action": "Runs away and blames the cat when Mama asks what happened.", "good": false}, "why": "Even when nobody is watching, Allah Al-Aleem and Al-Baseer sees our honesty! Telling the truth makes people trust us — just like Nabee Muhammad (peace be upon him), Al-Ameen!"}, "scenarios": [{"q": "You find a shiny sparkly pencil on the classroom floor that does not belong to you. What is the honest thing to do?", "opts": ["Hand it to your teacher so it can be returned to its owner", "Put it secretly into your pocket", "Break it", "Hide it in the bin"], "ans": "Hand it to your teacher so it can be returned to its owner"}, {"q": "You are waiting in a long line for ice cream and feel impatient. What shows good character?", "opts": ["Wait patiently with a smile and thank Allah when it is your turn", "Push ahead of smaller children", "Shout at the person in front", "Stomp and complain loudly"], "ans": "Wait patiently with a smile and thank Allah when it is your turn"}], "sortItems": [{"text": "Telling the truth even when you made a mistake", "kind": true}, {"text": "Blaming your brother for something you did", "kind": false}, {"text": "Returning a lost toy to its owner", "kind": true}, {"text": "Taking a sweet without asking when nobody is looking", "kind": false}], "roleplay": ["I want to tell the truth — I made a mistake and I am sorry.", "Excuse me, I found this — it belongs to you!", "Alhamdulillaah, I am thankful for all my blessings!"], "dailyMission": "Be extra truthful, patient, and do one quiet act of kindness even when nobody is watching!", "reflection": "Did you tell the truth and show kindness today?"}];
+    const EVERYDAY_DUAS = [{"id": "D_EAT_BEFORE", "category": "Everyday Routines", "title": "Before Eating", "icon": "🍽️", "source": "Tas-heelul Akhlaaq 1 (Lesson 6) — Starter pending Essentials of a Muslim upload", "ar": "بِسْمِ اللَّهِ", "tr": "Bismillaah", "en": "In the name of Allah.", "when": "We say this before we begin eating or drinking so Allah puts barakah (blessing) in our food!", "scene": "👧🥣 Sitting down calmly at the table with clean hands, ready to eat with the right hand."}, {"id": "D_EAT_AFTER", "category": "Everyday Routines", "title": "After Eating & Drinking", "icon": "🥛", "source": "Tas-heelul Akhlaaq 1 (Lesson 7) — Starter pending Essentials of a Muslim upload", "ar": "الْحَمْدُ لِلَّهِ", "tr": "Alhamdulillaah", "en": "All praise and thanks belong to Allah.", "when": "We say this when we finish eating or drinking to thank Allah for providing delicious food and clean water!", "scene": "😊🍽️ Clean plate finished, smiling and thanking Allah for every blessing!"}, {"id": "D_TOILET_LEAVE", "category": "Everyday Routines", "title": "Leaving the Bathroom", "icon": "🚿", "source": "Tas-heelul Fiqh 1 (Theme 1: Istinjaa) — Starter pending Essentials of a Muslim upload", "ar": "غُفْرَانَكَ", "tr": "Ghufraanaka", "en": "O Allah, I seek Your forgiveness.", "when": "After washing hands with soap and stepping out of the bathroom with our right foot, we say Ghufraanaka!", "scene": "🧼🚿 Clean hands washed with soap, stepping out with the right foot."}, {"id": "D_SALAAM", "category": "Daily Islamic Life", "title": "Greeting Others", "icon": "🤝", "source": "Tas-heelul Akhlaaq 1 (Lessons 1–3) — Starter pending Essentials of a Muslim upload", "ar": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ", "tr": "Assalamu Alaikum wa Rahmatullaahi wa Barakaatuh", "en": "May peace, Allah's mercy, and blessings be upon you.", "when": "We greet our parents, teachers, friends, and family with salaam and a bright smile whenever we meet or enter a room!", "scene": "👧🤝👵 Greeting with a big warm smile!"}, {"id": "D_THANKS", "category": "Daily Islamic Life", "title": "Thanking Someone", "icon": "🎁", "source": "Tas-heelul Akhlaaq 1 (Lesson 5: Give and Take) — Starter pending Essentials of a Muslim upload", "ar": "جَزَاكَ اللَّهُ خَيْرًا", "tr": "Jazaakallaahu Khayran", "en": "May Allah reward you with goodness.", "when": "Whenever someone shares with us, helps us, or gives us a gift, we make this beautiful dua for them!", "scene": "🤝💖 Passing something gently with the right hand and smiling."}];
 
     const NAMES_99 = [{"n": 1, "ar": "الرَّحْمٰنُ", "tr": "Ar-Rahmaan", "en": "The Most Compassionate", "tip": "Allah is super kind to every creature in the whole world."}, {"n": 2, "ar": "الرَّحِيمُ", "tr": "Ar-Raheem", "en": "The Most Merciful", "tip": "Allah shows special love and mercy to all believers."}, {"n": 3, "ar": "الْمَلِكُ", "tr": "Al-Malik", "en": "The King", "tip": "Allah is the true King of the heavens and the earth."}, {"n": 4, "ar": "الْقُدُّوسُ", "tr": "Al-Quddoos", "en": "The Most Pure", "tip": "Allah is completely pure and free from any fault."}, {"n": 5, "ar": "السَّلَامُ", "tr": "As-Salaam", "en": "The Source of Peace", "tip": "All peace and safety come from Allah."}, {"n": 6, "ar": "الْمُؤْمِنُ", "tr": "Al-Mu'min", "en": "The Giver of Safety", "tip": "Allah keeps us safe and puts peace in our hearts."}, {"n": 7, "ar": "الْمُهَيْمِنُ", "tr": "Al-Muhaymin", "en": "The Protector", "tip": "Allah watches over and protects everything."}, {"n": 8, "ar": "الْعَزِيزُ", "tr": "Al-Azeez", "en": "The Almighty", "tip": "Allah is the strongest and most honourable."}, {"n": 9, "ar": "الْجَبَّارُ", "tr": "Al-Jabbaar", "en": "The Restorer", "tip": "Allah mends broken hearts and fixes everything."}, {"n": 10, "ar": "الْمُتَكَبِّرُ", "tr": "Al-Mutakabbir", "en": "The Supreme", "tip": "Allah is greater than everything He created."}, {"n": 11, "ar": "الْخَالِقُ", "tr": "Al-Khaaliq", "en": "The Creator", "tip": "Allah made the sun, stars, animals, and you!"}, {"n": 12, "ar": "الْبَارِئُ", "tr": "Al-Baari'", "en": "The Maker", "tip": "Allah creates everything in perfect harmony."}, {"n": 13, "ar": "الْمُصَوِّرُ", "tr": "Al-Musawwir", "en": "The Fashioner", "tip": "Allah gave every butterfly, flower, and child a unique shape."}, {"n": 14, "ar": "الْغَفَّارُ", "tr": "Al-Ghaffaar", "en": "The Ever-Forgiving", "tip": "Allah forgives us whenever we say sorry sincerely."}, {"n": 15, "ar": "الْقَهَّارُ", "tr": "Al-Qahhaar", "en": "The All-Prevailing", "tip": "Everything in the universe obeys Allah."}, {"n": 16, "ar": "الْوَهَّابُ", "tr": "Al-Wahhaab", "en": "The Giver of Gifts", "tip": "Allah gives us wonderful gifts like family, food, and sunshine."}, {"n": 17, "ar": "الرَّزَّاقُ", "tr": "Ar-Razzaaq", "en": "The Provider", "tip": "Allah feeds every bird, fish, ant, and person."}, {"n": 18, "ar": "الْفَتَّاحُ", "tr": "Al-Fattaah", "en": "The Opener", "tip": "Allah opens doors of goodness and makes hard things easy."}, {"n": 19, "ar": "الْعَلِيمُ", "tr": "Al-Aleem", "en": "The All-Knowing", "tip": "Allah knows every secret, every leaf, and every thought."}, {"n": 20, "ar": "الْقَابِضُ", "tr": "Al-Qaabid", "en": "The Withholder", "tip": "Allah holds back things with wisdom when it is best for us."}, {"n": 21, "ar": "الْبَاسِطُ", "tr": "Al-Baasit", "en": "The Expander", "tip": "Allah spreads out blessings and joy."}, {"n": 22, "ar": "الْخَافِضُ", "tr": "Al-Khaafid", "en": "The Reducer", "tip": "Allah humbles those who are proud and unkind."}, {"n": 23, "ar": "الرَّافِعُ", "tr": "Ar-Raafi'", "en": "The Exalter", "tip": "Allah raises those who are humble, honest, and kind."}, {"n": 24, "ar": "الْمُعِزُّ", "tr": "Al-Mu'izz", "en": "The Honourer", "tip": "Allah gives true honour to good people."}, {"n": 25, "ar": "الْمُذِلُّ", "tr": "Al-Muzill", "en": "The Humbler", "tip": "Allah takes honour away from those who do wrong."}, {"n": 26, "ar": "السَّمِيعُ", "tr": "As-Samee'", "en": "The All-Hearing", "tip": "Allah hears every whisper and every dua we make."}, {"n": 27, "ar": "الْبَصِيرُ", "tr": "Al-Baseer", "en": "The All-Seeing", "tip": "Allah sees everything, even in the darkest night."}, {"n": 28, "ar": "الْحَكَمُ", "tr": "Al-Hakam", "en": "The Judge", "tip": "Allah always judges with complete fairness."}, {"n": 29, "ar": "الْعَدْلُ", "tr": "Al-Adl", "en": "The Utterly Just", "tip": "Allah is always fair and never unfair to anyone."}, {"n": 30, "ar": "اللَّطِيفُ", "tr": "Al-Lateef", "en": "The Most Gentle", "tip": "Allah is gentle and kind in ways we do not even see."}, {"n": 31, "ar": "الْخَبِيرُ", "tr": "Al-Khabeer", "en": "The All-Aware", "tip": "Allah knows how we feel inside our hearts."}, {"n": 32, "ar": "الْحَلِيمُ", "tr": "Al-Haleem", "en": "The Most Forbearing", "tip": "Allah is patient with us when we make mistakes."}, {"n": 33, "ar": "الْعَظِيمُ", "tr": "Al-Azeem", "en": "The Magnificent", "tip": "Allah is greater and more wonderful than we can imagine."}, {"n": 34, "ar": "الْغَفُورُ", "tr": "Al-Ghafoor", "en": "The All-Forgiving", "tip": "Allah's forgiveness covers all mistakes when we turn back to Him."}, {"n": 35, "ar": "الشَّكُورُ", "tr": "Ash-Shakoor", "en": "The Most Appreciative", "tip": "Allah loves and rewards even a tiny smile or kind word!"}, {"n": 36, "ar": "الْعَلِيُّ", "tr": "Al-Aliyy", "en": "The Most High", "tip": "Allah is the Highest above everything."}, {"n": 37, "ar": "الْكَبِيرُ", "tr": "Al-Kabeer", "en": "The Most Great", "tip": "Allah is the Greatest! Allahu Akbar."}, {"n": 38, "ar": "الْحَفِيظُ", "tr": "Al-Hafeez", "en": "The Preserver", "tip": "Allah protects us when we sleep and when we wake up."}, {"n": 39, "ar": "الْمُقِيتُ", "tr": "Al-Muqeet", "en": "The Sustainer", "tip": "Allah gives every living thing the strength it needs."}, {"n": 40, "ar": "الْحَسِيبُ", "tr": "Al-Haseeb", "en": "The Reckoner", "tip": "Allah takes care of all our needs and remembers every good deed."}, {"n": 41, "ar": "الْجَلِيلُ", "tr": "Al-Jaleel", "en": "The Majestic", "tip": "Allah is full of greatness and beauty."}, {"n": 42, "ar": "الْكَرِيمُ", "tr": "Al-Kareem", "en": "The Most Generous", "tip": "Allah gives generously without ever running out."}, {"n": 43, "ar": "الرَّقِيبُ", "tr": "Ar-Raqeeb", "en": "The Watchful", "tip": "Allah watches over us with care at every moment."}, {"n": 44, "ar": "الْمُجِيبُ", "tr": "Al-Mujeeb", "en": "The Responder", "tip": "Allah listens to our duas and answers them in the best way."}, {"n": 45, "ar": "الْوَاسِعُ", "tr": "Al-Waasi'", "en": "The All-Encompassing", "tip": "Allah's mercy and knowledge reach everywhere."}, {"n": 46, "ar": "الْحَكِيمُ", "tr": "Al-Hakeem", "en": "The All-Wise", "tip": "Everything Allah does is full of perfect wisdom."}, {"n": 47, "ar": "الْوَدُودُ", "tr": "Al-Wadood", "en": "The Most Loving", "tip": "Allah loves us more than anyone else in the world."}, {"n": 48, "ar": "الْمَجِيدُ", "tr": "Al-Majeed", "en": "The Most Glorious", "tip": "Allah is full of glory and kindness."}, {"n": 49, "ar": "الْبَاعِثُ", "tr": "Al-Baa'ith", "en": "The Resurrector", "tip": "Allah gives life to everything and brings dry land back to life with rain."}, {"n": 50, "ar": "الشَّهِيدُ", "tr": "Ash-Shaheed", "en": "The Witness", "tip": "Allah witnesses every good deed we do, even when nobody else sees."}, {"n": 51, "ar": "الْحَقُّ", "tr": "Al-Haqq", "en": "The Truth", "tip": "Allah is the absolute Truth and loves truthfulness."}, {"n": 52, "ar": "الْوَكِيلُ", "tr": "Al-Wakeel", "en": "The Trustee", "tip": "We can always trust Allah to look after us."}, {"n": 53, "ar": "الْقَوِيُّ", "tr": "Al-Qawiyy", "en": "The Most Strong", "tip": "Allah has endless strength and never gets tired."}, {"n": 54, "ar": "الْمَتِينُ", "tr": "Al-Mateen", "en": "The Firm", "tip": "Allah's power is steady and never weakens."}, {"n": 55, "ar": "الْوَلِيُّ", "tr": "Al-Waliyy", "en": "The Protecting Friend", "tip": "Allah is the best Helper and Protector of believers."}, {"n": 56, "ar": "الْحَمِيدُ", "tr": "Al-Hameed", "en": "The Praiseworthy", "tip": "Allah deserves all our praise — Alhamdulillah!"}, {"n": 57, "ar": "الْمُحْصِي", "tr": "Al-Muhsee", "en": "The All-Enumerating", "tip": "Allah knows the exact count of every grain of sand and every star."}, {"n": 58, "ar": "الْمُبْدِئُ", "tr": "Al-Mubdi'", "en": "The Originator", "tip": "Allah started all creation from nothing."}, {"n": 59, "ar": "الْمُعِيدُ", "tr": "Al-Mu'eed", "en": "The Restorer", "tip": "Allah brings everything back to life again."}, {"n": 60, "ar": "الْمُحْيِي", "tr": "Al-Muhyee", "en": "The Giver of Life", "tip": "Allah gives life to plants, animals, and people."}, {"n": 61, "ar": "الْمُمِيتُ", "tr": "Al-Mumeet", "en": "The Taker of Life", "tip": "Allah decides the exact time for every living thing."}, {"n": 62, "ar": "الْحَيُّ", "tr": "Al-Hayy", "en": "The Ever-Living", "tip": "Allah is always alive and never sleeps."}, {"n": 63, "ar": "الْقَيُّومُ", "tr": "Al-Qayyoom", "en": "The Sustainer of All", "tip": "Allah keeps the whole universe running every second."}, {"n": 64, "ar": "الْوَاجِدُ", "tr": "Al-Waajid", "en": "The Finder", "tip": "Allah has everything and needs nothing from anyone."}, {"n": 65, "ar": "الْمَاجِدُ", "tr": "Al-Maajid", "en": "The Noble", "tip": "Allah is noble, generous, and full of goodness."}, {"n": 66, "ar": "الْوَاحِدُ", "tr": "Al-Waahid", "en": "The One", "tip": "There is only One God — Allah alone."}, {"n": 67, "ar": "الْأَحَدُ", "tr": "Al-Ahad", "en": "The Unique One", "tip": "Nothing in the universe is like Allah."}, {"n": 68, "ar": "الصَّمَدُ", "tr": "As-Samad", "en": "The Eternal Refuge", "tip": "Everyone depends on Allah, and Allah depends on no one."}, {"n": 69, "ar": "الْقَادِرُ", "tr": "Al-Qaadir", "en": "The All-Capable", "tip": "Allah can do anything He chooses."}, {"n": 70, "ar": "الْمُقْتَدِرُ", "tr": "Al-Muqtadir", "en": "The All-Powerful", "tip": "Allah has complete power over everything."}, {"n": 71, "ar": "الْمُقَدِّمُ", "tr": "Al-Muqaddim", "en": "The Expediter", "tip": "Allah brings forward what is good at the right time."}, {"n": 72, "ar": "الْمُؤَخِّرُ", "tr": "Al-Mu'akhkhir", "en": "The Delayer", "tip": "Allah delays things when waiting is better for us."}, {"n": 73, "ar": "الْأَوَّلُ", "tr": "Al-Awwal", "en": "The First", "tip": "Allah was always there before anything else existed."}, {"n": 74, "ar": "الْآخِرُ", "tr": "Al-Aakhir", "en": "The Last", "tip": "Allah will remain forever and ever."}, {"n": 75, "ar": "الظَّاهِرُ", "tr": "Az-Zaahir", "en": "The Manifest", "tip": "We see signs of Allah's greatness in the sky, trees, and oceans."}, {"n": 76, "ar": "الْبَاطِنُ", "tr": "Al-Baatin", "en": "The Hidden", "tip": "We cannot see Allah in this world, yet He is always near."}, {"n": 77, "ar": "الْوَالِي", "tr": "Al-Waalee", "en": "The Governor", "tip": "Allah takes care of all affairs in the universe."}, {"n": 78, "ar": "الْمُتَعَالِي", "tr": "Al-Muta'aalee", "en": "The Most Exalted", "tip": "Allah is far above every imperfection."}, {"n": 79, "ar": "الْبَرُّ", "tr": "Al-Barr", "en": "The Source of Goodness", "tip": "Allah is always good and kind to His creation."}, {"n": 80, "ar": "التَّوَّابُ", "tr": "At-Tawwaab", "en": "The Accepter of Repentance", "tip": "Allah happily welcomes us back whenever we say sorry."}, {"n": 81, "ar": "الْمُنْتَقِمُ", "tr": "Al-Muntaqim", "en": "The Avenger", "tip": "Allah stands up for fairness against cruelty."}, {"n": 82, "ar": "الْعَفُوُّ", "tr": "Al-Afuww", "en": "The Pardoner", "tip": "Allah completely erases mistakes when we ask Him to pardon us."}, {"n": 83, "ar": "الرَّؤُوفُ", "tr": "Ar-Ra'oof", "en": "The Most Kind", "tip": "Allah is extra tender and compassionate."}, {"n": 84, "ar": "مَالِكُ الْمُلْكِ", "tr": "Maalik-ul-Mulk", "en": "Master of All Dominion", "tip": "Every kingdom in heaven and earth belongs to Allah."}, {"n": 85, "ar": "ذُو الْجَلَالِ وَالْإِكْرَامِ", "tr": "Zul-Jalaali wal-Ikraam", "en": "Lord of Majesty and Generosity", "tip": "Allah is both mighty and wonderfully generous."}, {"n": 86, "ar": "الْمُقْسِطُ", "tr": "Al-Muqsit", "en": "The Equitable", "tip": "Allah loves fairness and justice."}, {"n": 87, "ar": "الْجَامِعُ", "tr": "Al-Jaami'", "en": "The Gatherer", "tip": "Allah brings hearts and families together in love."}, {"n": 88, "ar": "الْغَنِيُّ", "tr": "Al-Ghaniyy", "en": "The Self-Sufficient", "tip": "Allah is completely rich and needs nothing."}, {"n": 89, "ar": "الْمُغْنِي", "tr": "Al-Mughnee", "en": "The Enricher", "tip": "Allah gives us enough and fills our hearts with gratitude."}, {"n": 90, "ar": "الْمَانِعُ", "tr": "Al-Maani'", "en": "The Preventer", "tip": "Allah protects us from harm."}, {"n": 91, "ar": "الضَّارُّ", "tr": "Ad-Daarr", "en": "The Distresser", "tip": "Nothing can harm anyone except by Allah's permission."}, {"n": 92, "ar": "النَّافِعُ", "tr": "An-Naafi'", "en": "The Benefiter", "tip": "All good and benefit come from Allah."}, {"n": 93, "ar": "النُّورُ", "tr": "An-Noor", "en": "The Light", "tip": "Allah lights up the heavens, the earth, and our hearts."}, {"n": 94, "ar": "الْهَادِي", "tr": "Al-Haadee", "en": "The Guide", "tip": "Allah guides us to what is right and good."}, {"n": 95, "ar": "الْبَدِيعُ", "tr": "Al-Badee'", "en": "The Incomparable", "tip": "Allah creates amazing things unlike anything before."}, {"n": 96, "ar": "الْبَاقِي", "tr": "Al-Baaqee", "en": "The Everlasting", "tip": "Allah lasts forever and never ends."}, {"n": 97, "ar": "الْوَارِثُ", "tr": "Al-Waarith", "en": "The Inheritor", "tip": "Everything returns to Allah in the end."}, {"n": 98, "ar": "الرَّشِيدُ", "tr": "Ar-Rasheed", "en": "The Guide to the Right Path", "tip": "Allah leads us wisely to goodness."}, {"n": 99, "ar": "الصَّبُورُ", "tr": "As-Saboor", "en": "The Most Patient", "tip": "Allah is infinitely patient and loves when we are patient too!"}];
 
@@ -1261,7 +1501,16 @@
       return s;
     }
 
+    let activeRealm = "learning"; // "learning" | "islamic"
+    let slowSpeechMode = false;
+    let voiceVolume = 1.0;
+
     function speak(text, lang = "en-ZA", onEnd = null) {
+      // STRICT ARABIC ACCURACY GUARDRAIL: NEVER use robotic/English browser TTS to pronounce Arabic!
+      if (lang && lang.toLowerCase().startsWith("ar")) {
+        if (onEnd) onEnd();
+        return;
+      }
       if (!soundOn || !("speechSynthesis" in window)) { if (onEnd) onEnd(); return; }
       try {
         window.speechSynthesis.cancel();
@@ -1270,9 +1519,7 @@
           .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
           .replace(/\s+/g, " ")
           .trim();
-        if (!lang.startsWith("ar")) {
-          clean = expandAbbreviations(clean).replace(/\s+/g, " ").trim();
-        }
+        clean = expandAbbreviations(clean).replace(/\s+/g, " ").trim();
         if (!clean) { if (onEnd) onEnd(); return; }
         const u = new SpeechSynthesisUtterance(clean);
         const best = pickBestVoice(lang);
@@ -1282,8 +1529,11 @@
         } else {
           u.lang = lang;
         }
-        u.rate = lang.startsWith("ar") ? 0.78 : 0.94;
-        u.pitch = 1.0;
+        // Distinct child-friendly personality per world + slow playback option
+        const baseRate = activeRealm === "islamic" ? 0.90 : 0.96;
+        u.rate = slowSpeechMode ? 0.75 : baseRate;
+        u.pitch = activeRealm === "islamic" ? 1.0 : 1.08;
+        u.volume = voiceVolume;
         if (onEnd) { u.onend = onEnd; u.onerror = onEnd; }
         window.speechSynthesis.speak(u);
       } catch (_) { if (onEnd) onEnd(); }
@@ -1374,7 +1624,7 @@
     /* ═════════════════════════════════════════════════════════════
        5. ROUTER & HUD
     ═════════════════════════════════════════════════════════════ */
-    const VIEWS = ["welcome", "universe", "daily", "home", "world", "lesson", "stories", "sciencelab", "arabic", "artstudio", "avatar", "parent"];
+    const VIEWS = ["welcome", "portal", "universe", "daily", "home", "world", "lesson", "stories", "sciencelab", "arabic", "artstudio", "avatar", "parent"];
 
     function switchView(name) {
       if (name !== "welcome" && name !== "parent" && !getProfile()) {
@@ -1386,13 +1636,14 @@
       });
       updateHUD();
       if (name === "welcome") renderWelcome();
-      if (name === "universe") renderUniverse();
+      if (name === "portal") renderPortal();
+      if (name === "universe") { applyRealmTheme("learning"); renderUniverse(); }
       if (name === "daily") renderDailyPlan();
       if (name === "home") renderHome();
       if (name === "world") renderWorld();
       if (name === "stories") renderStories();
       if (name === "sciencelab") renderScienceLab();
-      if (name === "arabic") renderArabicGarden();
+      if (name === "arabic") { applyRealmTheme("islamic"); renderArabicGarden(); }
       if (name === "artstudio") renderArtStudio();
       if (name === "avatar") renderAvatar();
       if (name === "parent") renderParent();
@@ -1460,7 +1711,7 @@
         ...WORLDS.map((w) => ({ label: w.name, icon: w.icon, color: w.color, x: w.pinX, y: w.pinY, go: () => openWorld(w.id) })),
         { label: "Daily Plan & Pizza", icon: "🍕", color: "#F59E0B", x: "78%", y: "76%", go: () => switchView("daily") },
         { label: "My Art Studio", icon: "🎨", color: "#EC4899", x: "24%", y: "78%", go: () => switchView("artstudio") },
-        { label: "My Arabic Garden", icon: "🕌", color: "#059669", x: "50%", y: "76%", go: () => switchView("arabic") },
+        
       ];
 
       allPins.forEach((pt, idx) => {
@@ -1479,7 +1730,7 @@
         { name: "My Virtual Home", icon: "🏡", desc: "Decorate 6 rooms & display art!", col: "#EC4899", go: () => switchView("home") },
         { name: "Story Adventures", icon: "📖", desc: "3 interactive narrated stories!", col: "#8B5CF6", go: () => switchView("stories") },
         { name: "Science Lab", icon: "🧪", desc: "Predict, Experiment & Discover!", col: "#0891B2", go: () => switchView("sciencelab") },
-        { name: "My Arabic Garden", icon: "🕌", desc: "41 Qur'an Reader lessons, Makharij & Surahs!", col: "#059669", go: () => switchView("arabic") },
+        
       ];
 
       quickCards.forEach((c) => {
@@ -2670,7 +2921,10 @@
         renderArabicGarden();
       };
 
+      renderIslamicHub();
       renderNames99();
+      renderIslamicManners();
+      renderEverydayDuas();
       renderIslamicBooks();
     }
 
@@ -2886,17 +3140,14 @@
     let activeIslamicLessonIdx = 0;
 
     function speakName99(item, onDone) {
-      if (!soundOn || !("speechSynthesis" in window)) { if (onDone) onDone(); return; }
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const hasAr = voices.some((v) => (v.lang || "").toLowerCase().startsWith("ar"));
-      if (hasAr) {
-        speak(item.ar, "ar-SA", () => {
-          setTimeout(() => {
-            speak(`${item.tr}. ${item.en}.`, "en-ZA", onDone);
-          }, 180);
+      const rec = getApprovedAudio("n99_" + item.n);
+      if (rec && rec.dataUrl) {
+        playVerifiedAudioUrl(rec.dataUrl, () => {
+          setTimeout(() => speak(`${item.tr}. ${item.en}.`, "en-ZA", onDone), 180);
         });
       } else {
-        speak(`${item.tr}. ${item.en}.`, "en-ZA", onDone);
+        // Never use browser TTS to invent Arabic pronunciation — only speak the English explanation!
+        speak(`${item.en}. ${item.tip}`, "en-ZA", onDone);
       }
     }
 
@@ -2934,12 +3185,14 @@
       const shown = NAMES_99.filter((x) => x.n >= curGroup.start && x.n <= curGroup.end);
 
       const grid = document.getElementById("n99-grid");
+      const gStage = document.getElementById("n99-game-stage");
       grid.innerHTML = "";
       shown.forEach((item) => {
         const done = p.names99Done.includes(item.n);
+        const verifiedRec = getApprovedAudio("n99_" + item.n);
         const card = document.createElement("div");
         card.id = `n99-card-${item.n}`;
-        card.className = `uni-card p-4 transition border-2 cursor-pointer ${done ? "border-emerald-400 bg-emerald-50/40" : "border-slate-200 hover:border-emerald-400 bg-white"}`;
+        card.className = `uni-card p-4 transition border-2 ${done ? "border-emerald-400 bg-emerald-50/40" : "border-slate-200 hover:border-emerald-400 bg-white"}`;
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs">#${item.n}</span>
@@ -2951,20 +3204,22 @@
             <div class="font-bold text-amber-700 text-xs">${item.en}</div>
             <p class="text-[11px] text-slate-600 font-semibold mt-1.5 leading-snug">${item.tip}</p>
           </div>
-          <div class="mt-3 flex justify-center gap-2">
-            <button type="button" class="n99-say px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">🔊 Pronounce</button>
-            <button type="button" class="n99-tip px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs">💡 Explain</button>
+          <div class="mt-3 flex justify-center flex-wrap gap-1.5">
+            ${verifiedRec
+              ? `<button type="button" class="n99-say px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">🔊 Verified Arabic Audio</button>`
+              : `<span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 font-bold text-[10px]" title="Upload a verified teacher recording in Parent → Audio Studio">🎙️ Awaiting Verified Audio</span>`
+            }
+            <button type="button" class="n99-tip px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs">💡 Hear Meaning</button>
           </div>
         `;
-        card.querySelector(".n99-say").onclick = (e) => {
-          e.stopPropagation();
-          n99PlayToken++;
-          speakName99(item);
-        };
+        const sayBtn = card.querySelector(".n99-say");
+        if (sayBtn) {
+          sayBtn.onclick = (e) => { e.stopPropagation(); n99PlayToken++; speakName99(item); };
+        }
         card.querySelector(".n99-tip").onclick = (e) => {
           e.stopPropagation();
           n99PlayToken++;
-          speak(`${item.tr} means ${item.en}. ${item.tip}`);
+          speak(`The meaning is ${item.en}. ${item.tip}`);
         };
         card.querySelector(".n99-mark").onclick = (e) => {
           e.stopPropagation();
@@ -2972,20 +3227,128 @@
             p.names99Done.push(item.n);
             addRewards(1, 2, `Practised ${item.tr} (+1 ⭐)`);
             sfxWin();
-          } else {
-            speakName99(item);
           }
           renderNames99();
         };
-        card.onclick = () => { n99PlayToken++; speakName99(item); };
         grid.appendChild(card);
       });
+
+      // Meaning Match Game
+      const matchBtn = document.getElementById("btn-n99-match");
+      if (matchBtn && gStage) {
+        matchBtn.onclick = () => {
+          gStage.classList.remove("hidden");
+          const pool = shown.length >= 4 ? shown : NAMES_99.slice(0, 10);
+          let round = 0;
+          const drawMatch = () => {
+            const target = pool[Math.floor(Math.random() * pool.length)];
+            const distractors = shuffleArr(pool.filter((x) => x.n !== target.n)).slice(0, 3);
+            const opts = shuffleArr([target, ...distractors]);
+            gStage.innerHTML = `
+              <div class="flex items-center justify-between"><h4 class="font-extrabold text-purple-900">🎯 Asma-ul-Husna Meaning Match (Round ${round + 1}/4)</h4><button id="n99-g-close" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100">✕ Close</button></div>
+              <div class="text-center p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                <div class="rtl-arabic text-4xl font-bold text-emerald-950">${target.ar}</div>
+                <div class="text-sm font-extrabold text-emerald-800 mt-1">${target.tr}</div>
+                <p class="text-xs font-bold text-slate-600 mt-1">Which English meaning matches this Beautiful Name of Allah?</p>
+              </div>
+              <div id="n99-m-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="n99-m-fb" class="text-center text-sm font-extrabold"></div>
+            `;
+            gStage.querySelector("#n99-g-close").onclick = () => gStage.classList.add("hidden");
+            const ow = gStage.querySelector("#n99-m-opts");
+            const fb = gStage.querySelector("#n99-m-fb");
+            opts.forEach((o) => {
+              const ob = document.createElement("button");
+              ob.type = "button";
+              ob.className = "p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-purple-500 font-extrabold text-sm";
+              ob.textContent = o.en;
+              ob.onclick = () => {
+                if (o.n === target.n) {
+                  sfxWin();
+                  fb.className = "text-center text-sm font-extrabold text-emerald-700";
+                  fb.textContent = `🌟 Mashaa-Allah! ${target.tr} means ${target.en}!`;
+                  speak(`Mashaa-Allah! That means ${target.en}!`);
+                  round++;
+                  if (round >= 4) {
+                    addRewards(2, 5, "Asma-ul-Husna Meaning Match (+2 ⭐)");
+                    setTimeout(() => { fb.textContent = "🎉 All 4 rounds complete! (+2 ⭐)"; }, 600);
+                  } else setTimeout(drawMatch, 900);
+                } else {
+                  sfxTry();
+                  ob.disabled = true;
+                  ob.classList.add("opacity-50");
+                  fb.className = "text-center text-sm font-extrabold text-amber-700";
+                  fb.textContent = "💛 Good try! Think about the meaning and try another card!";
+                }
+              };
+              ow.appendChild(ob);
+            });
+          };
+          drawMatch();
+        };
+      }
+
+      // Memory Cards Game
+      const memBtn = document.getElementById("btn-n99-mem");
+      if (memBtn && gStage) {
+        memBtn.onclick = () => {
+          gStage.classList.remove("hidden");
+          const picks = shuffleArr(shown.length >= 4 ? shown : NAMES_99.slice(0, 10)).slice(0, 4);
+          const deck = shuffleArr([
+            ...picks.map((x) => ({ id: x.n, side: "ar", label: x.ar, sub: x.tr, isAr: true })),
+            ...picks.map((x) => ({ id: x.n, side: "en", label: x.en, sub: "Meaning", isAr: false }))
+          ]);
+          let flipped = [];
+          let matchedIds = [];
+          const drawMem = () => {
+            gStage.innerHTML = `
+              <div class="flex items-center justify-between"><h4 class="font-extrabold text-sky-900">🧠 Asma-ul-Husna Memory Match (${matchedIds.length}/4 Pairs)</h4><button id="n99-mem-close" type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100">✕ Close</button></div>
+              <div id="n99-mem-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            `;
+            gStage.querySelector("#n99-mem-close").onclick = () => gStage.classList.add("hidden");
+            const mg = gStage.querySelector("#n99-mem-grid");
+            deck.forEach((c, ci) => {
+              const isOpen = flipped.includes(ci) || matchedIds.includes(c.id);
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = `p-3 min-h-[84px] rounded-2xl border-2 font-extrabold transition ${matchedIds.includes(c.id) ? "bg-emerald-100 border-emerald-500 text-emerald-950" : isOpen ? "bg-amber-50 border-amber-400 text-slate-900" : "bg-emerald-700 border-emerald-800 text-amber-200 hover:bg-emerald-600"}`;
+              b.innerHTML = isOpen
+                ? `<div class="${c.isAr ? "rtl-arabic text-2xl" : "text-xs"}">${c.label}</div><div class="text-[10px] opacity-75 mt-1">${c.sub}</div>`
+                : `<div class="text-2xl">✨</div><div class="text-[10px]">Tap</div>`;
+              b.onclick = () => {
+                if (isOpen || flipped.length >= 2) return;
+                sfxTap();
+                flipped.push(ci);
+                drawMem();
+                if (flipped.length === 2) {
+                  const [a, d] = [deck[flipped[0]], deck[flipped[1]]];
+                  if (a.id === d.id && a.side !== d.side) {
+                    matchedIds.push(a.id);
+                    sfxWin();
+                    flipped = [];
+                    if (matchedIds.length === 4) {
+                      addRewards(2, 5, "Asma-ul-Husna Memory Match (+2 ⭐)");
+                      toast("🌟 Mashaa-Allah! You matched all 4 pairs (+2 ⭐)!");
+                    }
+                    setTimeout(drawMem, 350);
+                  } else {
+                    setTimeout(() => { flipped = []; drawMem(); }, 850);
+                  }
+                }
+              };
+              mg.appendChild(b);
+            });
+          };
+          drawMem();
+        };
+      }
 
       const playBtn = document.getElementById("btn-n99-play");
       const stopBtn = document.getElementById("btn-n99-stop");
       if (stopBtn) {
         stopBtn.onclick = () => {
           n99PlayToken++;
+          stopQariAudio();
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           grid.querySelectorAll(".ring-4").forEach((el) => el.classList.remove("ring-4", "ring-amber-400"));
         };
@@ -2997,16 +3360,11 @@
           const playNext = () => {
             if (myToken !== n99PlayToken) return;
             grid.querySelectorAll(".ring-4").forEach((el) => el.classList.remove("ring-4", "ring-amber-400"));
-            if (idx >= shown.length) {
-              toast("✨ Mashaa-Allah! You listened to the whole group!");
-              return;
-            }
+            if (idx >= shown.length) { toast("✨ Mashaa-Allah! Finished group!"); return; }
             const cur = shown[idx++];
             const el = document.getElementById(`n99-card-${cur.n}`);
             if (el) { el.classList.add("ring-4", "ring-amber-400"); el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
-            speakName99(cur, () => {
-              if (myToken === n99PlayToken) setTimeout(playNext, 350);
-            });
+            speakName99(cur, () => { if (myToken === n99PlayToken) setTimeout(playNext, 350); });
           };
           playNext();
         };
@@ -3498,6 +3856,881 @@
       });
     }
 
+
+    /* ═════════════════════════════════════════════════════════════
+       PERMANENT STORAGE (INDEXEDDB + LOCALSTORAGE + SUPABASE CLOUD SYNC)
+       & VERIFIED ARABIC AUDIO STUDIO ENGINE
+    ═════════════════════════════════════════════════════════════ */
+    const IDB_NAME = "MyLittleLearningUniverseDB_v2";
+    const IDB_STORE = "kv";
+    let audioLibrary = {}; // { [key]: { dataUrl, source, approved, updatedAt } }
+    let cloudCfg = { url: "", key: "", code: "", lastSync: null };
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          if (!d.objectStoreNames.contains(IDB_STORE)) d.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function idbSet(k, val) {
+      try {
+        const d = await openIDB();
+        if (!d) return;
+        const tx = d.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(val, k);
+      } catch (_) {}
+    }
+
+    async function idbGet(k) {
+      try {
+        const d = await openIDB();
+        if (!d) return null;
+        return await new Promise((res) => {
+          const tx = d.transaction(IDB_STORE, "readonly");
+          const rq = tx.objectStore(IDB_STORE).get(k);
+          rq.onsuccess = () => res(rq.result || null);
+          rq.onerror = () => res(null);
+        });
+      } catch (_) { return null; }
+    }
+
+    function setSaveBadge(txt, ok = true) {
+      const el = document.getElementById("hud-save-badge");
+      if (!el) return;
+      el.textContent = txt;
+      el.className = ok
+        ? "px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-extrabold text-emerald-800"
+        : "px-2 py-1 rounded-full bg-amber-50 border border-amber-300 text-[10px] font-extrabold text-amber-900";
+    }
+
+    function getApprovedAudio(key) {
+      const r = audioLibrary[key];
+      return (r && r.approved && r.dataUrl) ? r : null;
+    }
+
+    function playVerifiedAudioUrl(url, onEnd) {
+      stopQariAudio();
+      try {
+        const a = new Audio(url);
+        a.playbackRate = slowSpeechMode ? 0.75 : 1.0;
+        a.volume = voiceVolume;
+        qariAudio = a;
+        a.onended = () => { if (onEnd) onEnd(); };
+        a.onerror = () => { if (onEnd) onEnd(); };
+        a.play().catch(() => { if (onEnd) onEnd(); });
+      } catch (_) { if (onEnd) onEnd(); }
+    }
+
+    // Wrap saveDB cleanly to persist to BOTH localStorage AND IndexedDB + optional Supabase Cloud Sync
+    const _origSaveDB = saveDB;
+    let _cloudSyncTimer = null;
+    saveDB = function() {
+      db.updatedAt = Date.now();
+      _origSaveDB();
+      idbSet("main_db", db);
+      setSaveBadge("💾 Saved");
+      if (cloudCfg.url && cloudCfg.key && cloudCfg.code) {
+        clearTimeout(_cloudSyncTimer);
+        _cloudSyncTimer = setTimeout(() => pushCloudSync(true), 1800);
+      }
+    };
+
+    async function pushCloudSync(silent = false) {
+      if (!cloudCfg.url || !cloudCfg.key || !cloudCfg.code) return false;
+      try {
+        setSaveBadge("☁️ Syncing...");
+        const endpoint = `${cloudCfg.url.replace(/\/$/, "")}/rest/v1/learning_universe_sync`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": cloudCfg.key,
+            "Authorization": `Bearer ${cloudCfg.key}`,
+            "Prefer": "resolution=merge-duplicates"
+          },
+          body: JSON.stringify({
+            sync_code: cloudCfg.code,
+            payload: db,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        cloudCfg.lastSync = new Date().toLocaleTimeString();
+        localStorage.setItem("mllu_cloud_cfg", JSON.stringify(cloudCfg));
+        setSaveBadge("☁️ Synced");
+        if (!silent) toast("☁️ Progress synced safely to the cloud!");
+        return true;
+      } catch (e) {
+        setSaveBadge("💾 Saved offline", false);
+        if (!silent) toast("⚠️ Cloud sync paused (offline or table not ready). Your progress is safely saved locally!");
+        return false;
+      }
+    }
+
+    async function pullCloudSync() {
+      if (!cloudCfg.url || !cloudCfg.key || !cloudCfg.code) {
+        toast("Enter your Supabase URL, Key & Sync Code first.");
+        return;
+      }
+      try {
+        const endpoint = `${cloudCfg.url.replace(/\/$/, "")}/rest/v1/learning_universe_sync?sync_code=eq.${encodeURIComponent(cloudCfg.code)}&select=payload`;
+        const resp = await fetch(endpoint, {
+          headers: { "apikey": cloudCfg.key, "Authorization": `Bearer ${cloudCfg.key}` }
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const rows = await resp.json();
+        if (rows && rows[0] && rows[0].payload && Array.isArray(rows[0].payload.profiles)) {
+          db = rows[0].payload;
+          _origSaveDB();
+          idbSet("main_db", db);
+          toast("☁️ Pulled latest cloud progress successfully!");
+          renderParent();
+        } else {
+          toast("No cloud record found for this Sync Code yet — click Save & Sync Now first!");
+        }
+      } catch (e) {
+        toast("⚠️ Could not reach cloud right now. Local progress is safe!");
+      }
+    }
+
+    async function hydratePersistentData() {
+      try {
+        const cRaw = localStorage.getItem("mllu_cloud_cfg");
+        if (cRaw) cloudCfg = Object.assign(cloudCfg, JSON.parse(cRaw));
+      } catch (_) {}
+      const savedAudio = await idbGet("audio_library");
+      if (savedAudio && typeof savedAudio === "object") audioLibrary = savedAudio;
+      const savedDb = await idbGet("main_db");
+      if (savedDb && savedDb.updatedAt && (!db.updatedAt || savedDb.updatedAt > db.updatedAt)) {
+        db = savedDb;
+        _origSaveDB();
+      }
+    }
+
+    /* ═════════════════════════════════════════════════════════════
+       TWO DISTINCT WORLDS SWITCHER & PORTAL
+    ═════════════════════════════════════════════════════════════ */
+    function ensureProfileExtensions(p) {
+      if (!p) return;
+      if (typeof p.minutesLearning !== "number") p.minutesLearning = 0;
+      if (typeof p.minutesIslamic !== "number") p.minutesIslamic = 0;
+      if (!p.mannersProgress) p.mannersProgress = {}; // { [skillId]: { stage, count, parentNote } }
+      if (!p.duaProgress) p.duaProgress = {}; // { [duaId]: { status, parentMemorised } }
+      if (!p.customDuas) p.customDuas = [];
+      if (!p.disabledSections) p.disabledSections = {};
+    }
+
+    // Track time per world every 60s
+    setInterval(() => {
+      const p = getProfile();
+      if (!p) return;
+      ensureProfileExtensions(p);
+      if (activeRealm === "islamic") p.minutesIslamic += 1;
+      else p.minutesLearning += 1;
+      saveDB();
+    }, 60000);
+
+    function applyRealmTheme(realm) {
+      activeRealm = realm;
+      const hdr = document.getElementById("app-header");
+      const navL = document.getElementById("nav-learning");
+      const navI = document.getElementById("nav-islamic");
+      const title = document.getElementById("hud-app-title");
+      const tag = document.getElementById("hud-tagline");
+      if (realm === "islamic") {
+        document.body.classList.add("islamic-bg");
+        if (hdr) { hdr.classList.remove("border-sky-400"); hdr.classList.add("border-emerald-500"); }
+        if (navL) navL.classList.add("hidden");
+        if (navI) navI.classList.remove("hidden");
+        if (title) title.textContent = "My Islamic World";
+        if (tag) { tag.textContent = "Qur'an • 99 Names • Beautiful Manners • Duas"; tag.className = "text-xs font-bold text-emerald-700"; }
+      } else {
+        document.body.classList.remove("islamic-bg");
+        if (hdr) { hdr.classList.remove("border-emerald-500"); hdr.classList.add("border-sky-400"); }
+        if (navL) navL.classList.remove("hidden");
+        if (navI) navI.classList.add("hidden");
+        if (title) title.textContent = "My Learning World";
+        if (tag) { tag.textContent = "Accelerated Grade R • Learn • Read • Grow"; tag.className = "text-xs font-bold text-sky-700"; }
+      }
+    }
+
+    function renderPortal() {
+      const p = getProfile();
+      if (!p) return;
+      ensureProfileExtensions(p);
+      document.getElementById("portal-greeting").textContent = `Hello, ${p.name}! Which magical world shall we explore today?`;
+      const doneL = Object.values(p.skills || {}).filter((s) => s.attempts > 0).length;
+      const doneI = (p.quranLessonsDone || []).length + (p.surahMastered || []).length + (p.islamicLessonsDone || []).length;
+      document.getElementById("portal-learning-stats").textContent = `⭐ ${doneL} skills explored • 🍕 ${p.bigStars || 0}/5 Big Stars`;
+      document.getElementById("portal-islamic-stats").textContent = `🕌 ${doneI} Islamic milestones • ✨ ${(p.names99Done || []).length}/99 Names`;
+      document.getElementById("btn-enter-learning").onclick = () => {
+        sfxTap();
+        applyRealmTheme("learning");
+        switchView("portal");
+        speak(`Hello, explorer ${p.name}! Are you ready for a new adventure? Let's discover something amazing today!`);
+      };
+      document.getElementById("btn-enter-islamic").onclick = () => {
+        sfxTap();
+        applyRealmTheme("islamic");
+        switchView("arabic");
+        if (window.setArTab) window.setArTab("ar-tab-hub");
+        speak(`Assalamu Alaikum, ${p.name}! Welcome to My Islamic World. Let's learn with kindness, joy, and beautiful manners today!`);
+      };
+    }
+
+    function renderIslamicHub() {
+      const p = getProfile();
+      if (!p) return;
+      ensureProfileExtensions(p);
+      const wrap = document.getElementById("islamic-hub-cards");
+      if (!wrap) return;
+      const greetBtn = document.getElementById("btn-islamic-greet");
+      if (greetBtn) greetBtn.onclick = () => speak(`Assalamu Alaikum, ${p.name}! Welcome back to My Islamic World! Choose any garden below to explore.`);
+
+      const tiles = [
+        { tab: "ar-tab-reader", icon: "📖", title: "Qur'an Foundations (41 Lessons)", desc: "Arabic letters, harakat, sukoon, shaddah, tanween & joining words!", badge: `${(p.quranLessonsDone||[]).length}/41`, color: "#0D9488" },
+        { tab: "ar-tab-surah", icon: "🎙️", title: "21 Complete Surahs (Qari Audio)", desc: "Al-Fatihah & Surahs 95–114 with real human word-by-word Qari recitation!", badge: `${(p.surahMastered||[]).length}/21`, color: "#059669" },
+        { tab: "ar-tab-names99", icon: "✨", title: "Asma-ul-Husna (99 Names)", desc: "Learn all 99 Beautiful Names with Matching & Memory games!", badge: `${(p.names99Done||[]).length}/99`, color: "#D97706" },
+        { tab: "ar-tab-manners", icon: "🌸", title: "My Beautiful Islamic Manners", desc: "7 interactive character topics: animated demos, role-play, sorting & daily missions!", badge: `${Object.keys(p.mannersProgress||{}).length}/10`, color: "#DB2777" },
+        { tab: "ar-tab-duas", icon: "🤲", title: "My Everyday Duas", desc: "Essentials of a Muslim routines, listen & repeat, and Dua Memory Game!", badge: `${Object.values(p.duaProgress||{}).filter(x=>x.parentMemorised).length} Memorised`, color: "#4F46E5" },
+        { tab: "ar-tab-islamic", icon: "📚", title: "Islamic Knowledge Library (4 Books)", desc: "Akhlaaq, Fiqh, Aqaa-id & 11 Prophet History stories with quizzes!", badge: `${(p.islamicLessonsDone||[]).length}/29`, color: "#7C3AED" },
+      ];
+      wrap.innerHTML = "";
+      tiles.forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "islamic-card p-5 text-left hover:shadow-xl hover:scale-[1.02] transition space-y-2";
+        b.innerHTML = `
+          <div class="flex items-center justify-between"><span class="text-4xl">${t.icon}</span><span class="px-2.5 py-0.5 rounded-full text-white font-extrabold text-[11px]" style="background:${t.color}">${t.badge}</span></div>
+          <h4 class="text-base sm:text-lg font-extrabold text-emerald-950">${t.title}</h4>
+          <p class="text-xs font-bold text-slate-600">${t.desc}</p>
+        `;
+        b.onclick = () => { sfxTap(); if (window.setArTab) window.setArTab(t.tab); };
+        wrap.appendChild(b);
+      });
+    }
+
+    /* ═════════════════════════════════════════════════════════════
+       🌸 MY BEAUTIFUL ISLAMIC MANNERS (7 INTERACTIVE TOPICS)
+    ═════════════════════════════════════════════════════════════ */
+    let activeMannersIdx = 0;
+
+    function updateMannersProgress(p, skillId, nextStage) {
+      ensureProfileExtensions(p);
+      const order = ["Learning about it", "Practising", "Understanding", "Revisiting"];
+      const cur = p.mannersProgress[skillId] || { stage: "Learning about it", count: 0, parentNote: "" };
+      cur.count = (cur.count || 0) + 1;
+      if (order.indexOf(nextStage) > order.indexOf(cur.stage)) cur.stage = nextStage;
+      p.mannersProgress[skillId] = cur;
+      saveDB();
+    }
+
+    function renderIslamicManners() {
+      const p = getProfile();
+      if (!p) return;
+      ensureProfileExtensions(p);
+      const pill = document.getElementById("manners-progress-pill");
+      const exploredCount = Object.keys(p.mannersProgress).length;
+      if (pill) pill.textContent = `${exploredCount} / ${MANNERS_SKILLS.length} Manners Explored`;
+
+      const bar = document.getElementById("manners-topic-bar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      MANNERS_TOPICS.forEach((t, ti) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const act = ti === activeMannersIdx;
+        b.className = act
+          ? "px-3.5 py-2 rounded-full text-white font-extrabold text-xs shadow-sm"
+          : "px-3.5 py-2 rounded-full bg-white border-2 border-pink-200 hover:border-pink-400 text-slate-800 font-extrabold text-xs";
+        if (act) b.style.background = t.color;
+        b.textContent = `${t.icon} ${ti + 1}. ${t.title}`;
+        b.onclick = () => { activeMannersIdx = ti; sfxTap(); renderIslamicManners(); };
+        bar.appendChild(b);
+      });
+
+      const t = MANNERS_TOPICS[activeMannersIdx];
+      updateMannersProgress(p, t.skillId, "Learning about it");
+      const st = p.mannersProgress[t.skillId] || { stage: "Learning about it" };
+      const stage = document.getElementById("manners-stage");
+      stage.innerHTML = `
+        <div class="flex items-start justify-between flex-wrap gap-3 border-b border-emerald-100 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full text-white font-extrabold text-xs" style="background:${t.color}">${t.icon} Topic ${activeMannersIdx + 1} • Status: ${st.stage}</span>
+            <h4 class="text-xl sm:text-2xl font-extrabold text-emerald-950 mt-1">${t.title}</h4>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">${t.summary}</p>
+          </div>
+          <button id="mn-read-intro" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs">🔊 Hear Pip Explain</button>
+        </div>
+
+        <!-- 1. Animated Two-Character Demonstration -->
+        <div class="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <p class="text-xs font-extrabold uppercase text-amber-800">🎬 ${t.demo.title}</p>
+            <button id="mn-play-demo" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs">▶ Watch &amp; Listen</button>
+          </div>
+          <p class="text-sm font-bold text-slate-700">${t.demo.scene}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 space-y-1">
+              <div class="font-extrabold text-emerald-900">${t.demo.charA.emoji} ${t.demo.charA.name} (Beautiful Manners ✨)</div>
+              <p class="text-xs sm:text-sm font-bold text-slate-800">${t.demo.charA.action}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200 space-y-1">
+              <div class="font-extrabold text-rose-900">${t.demo.charB.emoji} ${t.demo.charB.name} (Needs Practice 💛)</div>
+              <p class="text-xs sm:text-sm font-bold text-slate-700">${t.demo.charB.action}</p>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm font-extrabold text-emerald-900 bg-white p-3 rounded-xl border border-emerald-200">💡 Why it matters: ${t.demo.why}</p>
+        </div>
+
+        <!-- 2. What Would You Do? Interactive Scenarios -->
+        <div class="p-4 rounded-2xl bg-white border-2 border-sky-200 space-y-3">
+          <p class="text-xs font-extrabold uppercase text-sky-700">🤔 What Would You Do?</p>
+          <div id="mn-scenarios" class="space-y-3"></div>
+        </div>
+
+        <!-- 3. Kind vs. Needs Practice Sorting Game -->
+        <div class="p-4 rounded-2xl bg-purple-50/50 border-2 border-purple-200 space-y-3">
+          <p class="text-xs font-extrabold uppercase text-purple-800">🧺 Sorting Game: Kind Behaviour vs. Needs Practice</p>
+          <div id="mn-sort-area"></div>
+        </div>
+
+        <!-- 4. Role-Play & Listen-and-Repeat Phrases + Daily Mission & Reflection -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border-2 border-emerald-200 space-y-2">
+            <p class="text-xs font-extrabold uppercase text-emerald-800">🎭 Role-Play &amp; Listen-and-Repeat</p>
+            <div id="mn-roleplay" class="space-y-2"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-pink-50/70 border-2 border-pink-200 space-y-2.5">
+            <p class="text-xs font-extrabold uppercase text-pink-800">🌟 Daily Manners Mission &amp; Real-Life Reflection</p>
+            <p class="text-sm font-extrabold text-slate-900">🎯 Today's Mission: ${t.dailyMission}</p>
+            <p class="text-xs font-bold text-slate-700">💭 ${t.reflection}</p>
+            <div class="flex gap-2 flex-wrap">
+              <button id="mn-ref-yes" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">🌟 Yes, I tried today! (+2 ⭐)</button>
+              <button id="mn-ref-try" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs">💛 I will try next time!</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelector("#mn-read-intro").onclick = () => speak(`${t.title}. ${t.summary}`);
+      stage.querySelector("#mn-play-demo").onclick = () => speak(`${t.demo.scene} ${t.demo.charA.name}: ${t.demo.charA.action} Now compare: ${t.demo.charB.name}: ${t.demo.charB.action} ${t.demo.why}`);
+
+      // Scenarios
+      const scWrap = stage.querySelector("#mn-scenarios");
+      t.scenarios.forEach((sc, si) => {
+        const box = document.createElement("div");
+        box.className = "p-3 rounded-xl bg-sky-50/50 border border-sky-200 space-y-2";
+        box.innerHTML = `<p class="text-sm font-extrabold text-slate-900">${si + 1}. ${sc.q}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sc-opts"></div><div class="sc-fb text-xs font-extrabold"></div>`;
+        const ow = box.querySelector(".sc-opts");
+        const fb = box.querySelector(".sc-fb");
+        shuffleArr(sc.opts).forEach((o) => {
+          const ob = document.createElement("button");
+          ob.type = "button";
+          ob.className = "p-2.5 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-500 text-left text-xs font-extrabold";
+          ob.textContent = o;
+          ob.onclick = () => {
+            if (o === sc.ans) {
+              sfxWin();
+              ob.className = "p-2.5 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-left text-xs font-extrabold text-emerald-950";
+              fb.className = "sc-fb text-xs font-extrabold text-emerald-700";
+              fb.textContent = "🌸 That's right! What a kind, thoughtful choice!";
+              speak("That's right! You got it! Fantastic thinking!");
+              updateMannersProgress(p, t.skillId, "Understanding");
+            } else {
+              sfxTry();
+              ob.disabled = true;
+              ob.classList.add("opacity-50");
+              fb.className = "sc-fb text-xs font-extrabold text-amber-700";
+              fb.textContent = "💛 That's okay! Let's try together — which choice helps everyone feel respected and happy?";
+              speak("That's okay! Let's try it together. Which choice helps everyone feel respected and happy?");
+            }
+          };
+          ow.appendChild(ob);
+        });
+        scWrap.appendChild(box);
+      });
+
+      // Sorting Game
+      let sortIdx = 0;
+      const sortItems = shuffleArr(t.sortItems);
+      const sortWrap = stage.querySelector("#mn-sort-area");
+      const drawSort = () => {
+        if (sortIdx >= sortItems.length) {
+          sortWrap.innerHTML = `<div class="p-3 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-sm text-center">🌟 Wonderful sorting! You spotted every kind behaviour! (+2 ⭐)</div>`;
+          updateMannersProgress(p, t.skillId, "Practising");
+          addRewards(2, 4, `Manners Sorting: ${t.title} (+2 ⭐)`);
+          return;
+        }
+        const cur = sortItems[sortIdx];
+        sortWrap.innerHTML = `
+          <div class="text-center space-y-3">
+            <div class="inline-block px-5 py-3 rounded-2xl bg-white border-2 border-purple-300 font-extrabold text-sm sm:text-base text-slate-900">"${cur.text}"</div>
+            <div class="flex justify-center gap-3 flex-wrap">
+              <button id="mns-kind" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm">🌸 Kind Behaviour</button>
+              <button id="mns-need" type="button" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm">💛 Needs Practice</button>
+            </div>
+            <div id="mns-fb" class="text-xs font-extrabold text-amber-700"></div>
+          </div>
+        `;
+        const checkSort = (pickedKind) => {
+          if (pickedKind === cur.kind) {
+            sfxGood(); sortIdx++; drawSort();
+          } else {
+            sfxTry();
+            sortWrap.querySelector("#mns-fb").textContent = "💛 Good try! Think gently: would that make someone feel happy and respected?";
+          }
+        };
+        sortWrap.querySelector("#mns-kind").onclick = () => checkSort(true);
+        sortWrap.querySelector("#mns-need").onclick = () => checkSort(false);
+      };
+      drawSort();
+
+      // Role-Play Phrases
+      const rpWrap = stage.querySelector("#mn-roleplay");
+      t.roleplay.forEach((ph) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "w-full p-2.5 rounded-xl bg-white border-2 border-emerald-200 hover:border-emerald-500 text-left text-xs font-extrabold text-emerald-950 flex items-center justify-between gap-2";
+        b.innerHTML = `<span>"${ph}"</span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">🔊 Listen &amp; Repeat</span>`;
+        b.onclick = () => { sfxTap(); speak(ph); };
+        rpWrap.appendChild(b);
+      });
+
+      stage.querySelector("#mn-ref-yes").onclick = () => {
+        sfxWin();
+        updateMannersProgress(p, t.skillId, "Practising");
+        addRewards(2, 4, `Daily Manners Reflection: ${t.title} (+2 ⭐)`);
+        toast("🌸 Mashaa-Allah! Keep shining with beautiful manners!");
+        speak("Mashaa-Allah! You are doing so well practising beautiful manners!");
+      };
+      stage.querySelector("#mn-ref-try").onclick = () => {
+        sfxTap();
+        toast("💛 That is wonderful honesty! Tomorrow is a brand new chance to try!");
+        speak("That is wonderful honesty! You can practise it next time!");
+      };
+    }
+
+    /* ═════════════════════════════════════════════════════════════
+       🤲 MY EVERYDAY DUAS — ESSENTIALS OF A MUSLIM
+    ═════════════════════════════════════════════════════════════ */
+    let activeDuaCat = "All";
+
+    function getAllDuas(p) {
+      ensureProfileExtensions(p);
+      return [...EVERYDAY_DUAS, ...(p.customDuas || [])];
+    }
+
+    function renderEverydayDuas() {
+      const p = getProfile();
+      if (!p) return;
+      ensureProfileExtensions(p);
+      const allDuas = getAllDuas(p);
+      const memCount = allDuas.filter((d) => p.duaProgress[d.id] && p.duaProgress[d.id].parentMemorised).length;
+      const pill = document.getElementById("duas-progress-pill");
+      if (pill) pill.textContent = `${memCount} / ${allDuas.length} Memorised`;
+
+      const cats = ["All", ...Array.from(new Set(allDuas.map((d) => d.category || "Essentials of a Muslim")))];
+      const cBar = document.getElementById("duas-cat-bar");
+      if (!cBar) return;
+      cBar.innerHTML = "";
+      cats.forEach((ct) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const act = ct === activeDuaCat;
+        b.className = act
+          ? "px-3.5 py-1.5 rounded-full bg-indigo-600 text-white font-extrabold text-xs"
+          : "px-3.5 py-1.5 rounded-full bg-white border-2 border-indigo-200 text-indigo-900 font-extrabold text-xs";
+        b.textContent = ct;
+        b.onclick = () => { activeDuaCat = ct; sfxTap(); renderEverydayDuas(); };
+        cBar.appendChild(b);
+      });
+
+      const shown = activeDuaCat === "All" ? allDuas : allDuas.filter((d) => (d.category || "Essentials of a Muslim") === activeDuaCat);
+      const grid = document.getElementById("duas-grid");
+      grid.innerHTML = "";
+      shown.forEach((d) => {
+        const st = p.duaProgress[d.id] || { status: "Not introduced", parentMemorised: false };
+        const rec = getApprovedAudio("dua_" + d.id);
+        const card = document.createElement("div");
+        card.className = "islamic-card p-5 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-extrabold text-[10px]">${d.category || "Essentials of a Muslim"}</span>
+              <h4 class="text-lg font-extrabold text-emerald-950 mt-1">${d.icon || "🤲"} ${d.title}</h4>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.parentMemorised ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-950"}">${st.parentMemorised ? "✅ Memorised" : st.status}</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs font-bold text-slate-700">${d.scene || "🤲 Everyday Islamic Routine"}</div>
+          <div class="rtl-arabic text-3xl font-bold text-emerald-950 text-center py-2 bg-white rounded-2xl border border-emerald-200">${d.ar}</div>
+          <div class="text-center space-y-0.5">
+            <div class="font-extrabold text-emerald-800 text-sm">${d.tr}</div>
+            <div class="font-bold text-slate-700 text-xs">"${d.en}"</div>
+          </div>
+          <p class="text-xs font-semibold text-slate-600">${d.when || ""}</p>
+          <p class="text-[10px] font-bold text-slate-400">Source: ${d.source || "Essentials of a Muslim"}</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${rec
+              ? `<button type="button" class="dua-play px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">🔊 Play Verified Audio</button>`
+              : `<span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-[10px]">🎙️ Awaiting Verified Audio (Upload in Parent Audio Studio)</span>`
+            }
+            <button type="button" class="dua-explain px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs">💡 Explain When &amp; Why</button>
+            <button type="button" class="dua-practise px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs">⭐ I Practised (+1 ⭐)</button>
+          </div>
+        `;
+        const pBtn = card.querySelector(".dua-play");
+        if (pBtn) pBtn.onclick = () => playVerifiedAudioUrl(rec.dataUrl);
+        card.querySelector(".dua-explain").onclick = () => speak(`${d.title}. Meaning: ${d.en}. ${d.when || ""}`);
+        card.querySelector(".dua-practise").onclick = () => {
+          const cur = p.duaProgress[d.id] || { status: "Learning", parentMemorised: false };
+          if (cur.status === "Not introduced") cur.status = "Learning";
+          else if (cur.status === "Learning") cur.status = "Practising";
+          else if (cur.status === "Practising") cur.status = "Memorising";
+          else cur.status = "Revising";
+          p.duaProgress[d.id] = cur;
+          addRewards(1, 2, `Practised Dua: ${d.title} (+1 ⭐)`);
+          sfxGood();
+          renderEverydayDuas();
+        };
+        grid.appendChild(card);
+      });
+
+      // Dua Memory Game
+      const memBtn = document.getElementById("btn-dua-memory");
+      const memStage = document.getElementById("duas-memory-stage");
+      if (memBtn && memStage) {
+        memBtn.onclick = () => {
+          memStage.classList.remove("hidden");
+          const picks = shuffleArr(allDuas).slice(0, Math.min(4, allDuas.length));
+          let idx = 0;
+          const drawQ = () => {
+            const cur = picks[idx];
+            const opts = shuffleArr([cur, ...shuffleArr(allDuas.filter((x) => x.id !== cur.id)).slice(0, 3)]);
+            memStage.innerHTML = `
+              <div class="flex items-center justify-between"><h4 class="font-extrabold text-indigo-900">🧠 Everyday Dua Situation Match (${idx + 1}/${picks.length})</h4><button id="dm-close" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-extrabold">✕ Close</button></div>
+              <p class="text-sm font-extrabold text-slate-900 text-center">When do we say: <span class="text-emerald-800">${cur.tr}</span> ("${cur.en}")?</p>
+              <div id="dm-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="dm-fb" class="text-center text-xs font-extrabold"></div>
+            `;
+            memStage.querySelector("#dm-close").onclick = () => memStage.classList.add("hidden");
+            const ow = memStage.querySelector("#dm-opts");
+            const fb = memStage.querySelector("#dm-fb");
+            opts.forEach((o) => {
+              const ob = document.createElement("button");
+              ob.type = "button";
+              ob.className = "p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-500 font-extrabold text-xs sm:text-sm";
+              ob.textContent = `${o.icon || "🤲"} ${o.title}`;
+              ob.onclick = () => {
+                if (o.id === cur.id) {
+                  sfxWin();
+                  fb.className = "text-center text-xs font-extrabold text-emerald-700";
+                  fb.textContent = `🌟 Mashaa-Allah! We say ${cur.tr} for ${cur.title}!`;
+                  idx++;
+                  if (idx >= picks.length) {
+                    addRewards(2, 5, "Everyday Duas Memory Game (+2 ⭐)");
+                    setTimeout(() => { fb.textContent = "🎉 All rounds done! (+2 ⭐) Ask Mama or Papa to listen to you recite!"; }, 500);
+                  } else setTimeout(drawQ, 900);
+                } else {
+                  sfxTry(); ob.disabled = true; ob.classList.add("opacity-50");
+                  fb.className = "text-center text-xs font-extrabold text-amber-700";
+                  fb.textContent = "💛 Good try! Read the English meaning for a clue!";
+                }
+              };
+              ow.appendChild(ob);
+            });
+          };
+          drawQ();
+        };
+      }
+    }
+
+    /* ═════════════════════════════════════════════════════════════
+       PARENT DASHBOARD EXTENSIONS: TWO-WORLD REPORTS, AUDIO QC STUDIO,
+       MANNERS OBSERVATIONS, DUAS MANAGER & CLOUD SYNC
+    ═════════════════════════════════════════════════════════════ */
+    let activeMediaRecorder = null;
+
+    function renderParentExtensions() {
+      const p = getProfile();
+      if (!p) return;
+      ensureProfileExtensions(p);
+
+      // 1. Separated World Summaries
+      const w1 = document.getElementById("p-world1-summary");
+      const w2 = document.getElementById("p-world2-summary");
+      const skills = getAllSkills();
+      const lAttempted = skills.filter((s) => getSkillState(p, s.id).attempts > 0).length;
+      if (w1) {
+        w1.innerHTML = `
+          <div>⏱️ Time in General World: <strong>${p.minutesLearning} min</strong></div>
+          <div>📘 Academic Skills Explored: <strong>${lAttempted} / ${skills.length}</strong></div>
+          <div>💎 Daily Plan Streak: <strong>${p.streakDays || 0} / 3 days</strong> • Big Stars: <strong>${p.bigStars || 0} / 5 🌟</strong> (Pizzas: ${p.pizzasUnlocked || 0} 🍕)</div>
+          <div>🎨 Saved Artworks: <strong>${(p.gallery || []).length}</strong></div>
+        `;
+      }
+      if (w2) {
+        const memDuas = getAllDuas(p).filter((d) => p.duaProgress[d.id] && p.duaProgress[d.id].parentMemorised).length;
+        const appAudio = Object.values(audioLibrary).filter((x) => x && x.approved).length;
+        w2.innerHTML = `
+          <div>⏱️ Time in Islamic World: <strong>${p.minutesIslamic} min</strong></div>
+          <div>📖 Qur'an Foundations: <strong>${(p.quranLessonsDone || []).length}/41</strong> • Surahs: <strong>${(p.surahMastered || []).length}/21</strong></div>
+          <div>✨ Asma-ul-Husna: <strong>${(p.names99Done || []).length}/99</strong> • 4 Tas-heel Books: <strong>${(p.islamicLessonsDone || []).length}/29</strong></div>
+          <div>🌸 Manners Topics Explored: <strong>${Object.keys(p.mannersProgress).length}/${MANNERS_SKILLS.length}</strong> • 🤲 Duas Memorised: <strong>${memDuas}</strong> • 🎙️ Approved Audio: <strong>${appAudio}</strong></div>
+        `;
+      }
+
+      // 2. Section Enable/Disable Toggles
+      const tWrap = document.getElementById("p-section-toggles");
+      if (tWrap) {
+        const sections = [
+          ["daily", "💎 Daily Plan"], ["stories", "📖 Stories"], ["sciencelab", "🧪 Science Lab"],
+          ["artstudio", "🎨 Art Studio"], ["manners", "🌸 Islamic Manners"], ["duas", "🤲 Everyday Duas"]
+        ];
+        tWrap.innerHTML = "";
+        sections.forEach(([sid, label]) => {
+          const disabled = !!p.disabledSections[sid];
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = disabled
+            ? "px-3 py-1.5 rounded-full bg-slate-200 text-slate-500 font-extrabold text-xs line-through"
+            : "px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold text-xs";
+          b.textContent = (disabled ? "🚫 " : "✅ ") + label;
+          b.onclick = () => {
+            p.disabledSections[sid] = !disabled;
+            saveDB();
+            renderParentExtensions();
+          };
+          tWrap.appendChild(b);
+        });
+      }
+
+      // 3. Islamic Manners Table + Parent Real-Life Observation Notes
+      const mWrap = document.getElementById("p-manners-table");
+      if (mWrap) {
+        mWrap.innerHTML = "";
+        MANNERS_SKILLS.forEach((ms) => {
+          const st = p.mannersProgress[ms.id] || { stage: "Learning about it", count: 0, parentNote: "" };
+          const d = document.createElement("div");
+          d.className = "p-3 rounded-xl bg-pink-50/40 border border-pink-200 space-y-1.5";
+          d.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-xs text-slate-900">${ms.icon} ${ms.name}</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-pink-300 text-[10px] font-extrabold text-pink-800">${st.stage}</span>
+            </div>
+            <input type="text" value="${(st.parentNote || "").replace(/"/g, "&quot;")}" placeholder="Parent real-life observation (e.g. Shared toys with sister today!)" class="mn-note w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold bg-white" />
+          `;
+          d.querySelector(".mn-note").onchange = (e) => {
+            p.mannersProgress[ms.id] = Object.assign({ stage: "Learning about it", count: 0 }, p.mannersProgress[ms.id], { parentNote: e.target.value });
+            saveDB();
+          };
+          mWrap.appendChild(d);
+        });
+      }
+
+      // 4. Everyday Duas Parent Memorisation & Custom Adder
+      const dWrap = document.getElementById("p-duas-list");
+      if (dWrap) {
+        dWrap.innerHTML = "";
+        getAllDuas(p).forEach((du) => {
+          const st = p.duaProgress[du.id] || { status: "Not introduced", parentMemorised: false };
+          const row = document.createElement("div");
+          row.className = "p-2.5 rounded-xl bg-white border border-indigo-200 flex items-center justify-between gap-2";
+          row.innerHTML = `
+            <div><div class="font-extrabold text-xs text-slate-900">${du.icon || "🤲"} ${du.title}</div><div class="text-[10px] font-bold text-slate-500">${du.tr} • ${st.status}</div></div>
+            <button type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${st.parentMemorised ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-emerald-100"}">${st.parentMemorised ? "✅ Memorised" : "Mark Memorised"}</button>
+          `;
+          row.querySelector("button").onclick = () => {
+            st.parentMemorised = !st.parentMemorised;
+            if (st.parentMemorised) st.status = "Familiar";
+            p.duaProgress[du.id] = st;
+            saveDB();
+            renderParentExtensions();
+          };
+          dWrap.appendChild(row);
+        });
+      }
+      const addDuaBtn = document.getElementById("btn-p-add-dua");
+      if (addDuaBtn) {
+        addDuaBtn.onclick = () => {
+          const title = document.getElementById("p-dua-title").value.trim();
+          const ar = document.getElementById("p-dua-ar").value.trim();
+          const tr = document.getElementById("p-dua-tr").value.trim();
+          const en = document.getElementById("p-dua-en").value.trim();
+          if (!title || !ar) { toast("Please enter at least a Dua title and Arabic text."); return; }
+          p.customDuas.push({
+            id: "CD_" + Date.now(), category: "Essentials of a Muslim", title, icon: "🤲",
+            source: "Parent Added — Essentials of a Muslim", ar, tr: tr || title, en: en || "",
+            when: "Added from your Essentials of a Muslim syllabus.", scene: "🤲 Practise with Mama & Papa!"
+          });
+          saveDB();
+          ["p-dua-title","p-dua-ar","p-dua-tr","p-dua-en"].forEach((id) => { document.getElementById(id).value = ""; });
+          toast("🤲 Added Dua to My Everyday Duas!");
+          renderParentExtensions();
+        };
+      }
+
+      // 5. Arabic Audio Quality Control Studio
+      const catSel = document.getElementById("p-audio-cat");
+      const listEl = document.getElementById("p-audio-studio-list");
+      const drawAudioStudio = () => {
+        if (!catSel || !listEl) return;
+        const cat = catSel.value;
+        let items = [];
+        if (cat === "names99") items = NAMES_99.map((x) => ({ key: "n99_" + x.n, title: `#${x.n} ${x.tr} (${x.en})`, ar: x.ar }));
+        else if (cat === "duas") items = getAllDuas(p).map((x) => ({ key: "dua_" + x.id, title: `${x.title} (${x.tr})`, ar: x.ar }));
+        else items = ARABIC_LETTERS.map(([g, n], i) => ({ key: "ltr_" + i, title: n, ar: g }));
+
+        const appCnt = items.filter((it) => audioLibrary[it.key] && audioLibrary[it.key].approved).length;
+        const cntEl = document.getElementById("p-audio-approved-count");
+        if (cntEl) cntEl.textContent = `${appCnt} / ${items.length} Approved`;
+
+        listEl.innerHTML = "";
+        items.forEach((it) => {
+          const rec = audioLibrary[it.key] || { dataUrl: "", source: "", approved: false };
+          const row = document.createElement("div");
+          row.className = "p-2.5 rounded-xl bg-white border border-emerald-200 flex items-center justify-between flex-wrap gap-2";
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="rtl-arabic text-2xl font-bold text-emerald-950 min-w-[60px] text-center">${it.ar}</span>
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">${it.title}</div>
+                <input type="text" value="${(rec.source || "").replace(/"/g, "&quot;")}" placeholder="Qari / Teacher source name" class="aud-src mt-1 px-2 py-0.5 rounded border text-[10px] font-bold w-44" />
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${rec.dataUrl ? `<button type="button" class="aud-play px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-extrabold text-[10px]">▶ Play</button>` : ""}
+              <label class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[10px] cursor-pointer">📁 Upload<input type="file" accept="audio/*" class="aud-up hidden" /></label>
+              <button type="button" class="aud-rec px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold text-[10px]">🎙️ Record</button>
+              <button type="button" class="aud-app px-2.5 py-1 rounded-lg font-extrabold text-[10px] ${rec.approved ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-950"}">${rec.approved ? "✅ Approved" : "Approve"}</button>
+            </div>
+          `;
+          row.querySelector(".aud-src").onchange = (e) => {
+            audioLibrary[it.key] = Object.assign({ dataUrl: "", source: "", approved: false }, audioLibrary[it.key], { source: e.target.value });
+            idbSet("audio_library", audioLibrary);
+          };
+          const pl = row.querySelector(".aud-play");
+          if (pl) pl.onclick = () => playVerifiedAudioUrl(rec.dataUrl);
+          row.querySelector(".aud-up").onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const rd = new FileReader();
+            rd.onload = () => {
+              audioLibrary[it.key] = { dataUrl: rd.result, source: row.querySelector(".aud-src").value || file.name, approved: false, updatedAt: Date.now() };
+              idbSet("audio_library", audioLibrary);
+              toast("Uploaded audio! Listen and click Approve when verified.");
+              drawAudioStudio();
+            };
+            rd.readAsDataURL(file);
+          };
+          const recBtn = row.querySelector(".aud-rec");
+          recBtn.onclick = async () => {
+            if (activeMediaRecorder && activeMediaRecorder.state === "recording") {
+              activeMediaRecorder.stop();
+              recBtn.textContent = "🎙️ Record";
+              return;
+            }
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              const chunks = [];
+              const mr = new MediaRecorder(stream);
+              activeMediaRecorder = mr;
+              mr.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
+              mr.onstop = () => {
+                stream.getTracks().forEach((tr) => tr.stop());
+                const blob = new Blob(chunks, { type: "audio/webm" });
+                const rd = new FileReader();
+                rd.onload = () => {
+                  audioLibrary[it.key] = { dataUrl: rd.result, source: row.querySelector(".aud-src").value || "Parent/Teacher Recording", approved: false, updatedAt: Date.now() };
+                  idbSet("audio_library", audioLibrary);
+                  toast("🎙️ Recording saved! Play it back and click Approve when verified.");
+                  drawAudioStudio();
+                };
+                rd.readAsDataURL(blob);
+              };
+              mr.start();
+              recBtn.textContent = "⏹ Stop";
+            } catch (_) {
+              toast("Microphone permission needed to record directly — or upload an MP3 file instead!");
+            }
+          };
+          row.querySelector(".aud-app").onclick = () => {
+            if (!audioLibrary[it.key] || !audioLibrary[it.key].dataUrl) {
+              toast("Upload or record a verified audio clip before approving.");
+              return;
+            }
+            audioLibrary[it.key].approved = !audioLibrary[it.key].approved;
+            idbSet("audio_library", audioLibrary);
+            drawAudioStudio();
+          };
+          listEl.appendChild(row);
+        });
+      };
+      if (catSel) { catSel.onchange = drawAudioStudio; drawAudioStudio(); }
+
+      // 6. Cloud Sync & Backup/Restore
+      const urlIn = document.getElementById("p-sb-url");
+      const keyIn = document.getElementById("p-sb-key");
+      const codeIn = document.getElementById("p-sb-code");
+      const syncSt = document.getElementById("p-sync-status");
+      if (urlIn && !urlIn.value && cloudCfg.url) urlIn.value = cloudCfg.url;
+      if (keyIn && !keyIn.value && cloudCfg.key) keyIn.value = cloudCfg.key;
+      if (codeIn && !codeIn.value && cloudCfg.code) codeIn.value = cloudCfg.code;
+      if (syncSt) syncSt.textContent = cloudCfg.lastSync ? `☁️ Last synced: ${cloudCfg.lastSync}` : "💾 Local + IndexedDB Active";
+
+      const saveSb = document.getElementById("btn-sb-save");
+      if (saveSb) saveSb.onclick = () => {
+        cloudCfg.url = urlIn.value.trim();
+        cloudCfg.key = keyIn.value.trim();
+        cloudCfg.code = codeIn.value.trim();
+        localStorage.setItem("mllu_cloud_cfg", JSON.stringify(cloudCfg));
+        pushCloudSync(false);
+      };
+      const pullSb = document.getElementById("btn-sb-pull");
+      if (pullSb) pullSb.onclick = () => {
+        cloudCfg.url = urlIn.value.trim();
+        cloudCfg.key = keyIn.value.trim();
+        cloudCfg.code = codeIn.value.trim();
+        localStorage.setItem("mllu_cloud_cfg", JSON.stringify(cloudCfg));
+        pullCloudSync();
+      };
+      const bkpBtn = document.getElementById("btn-backup-json");
+      if (bkpBtn) bkpBtn.onclick = () => {
+        const blob = new Blob([JSON.stringify({ db, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `My_Little_Learning_Universe_Backup_${getTodayKey()}.json`;
+        a.click();
+        toast("💾 Full progress backup downloaded!");
+      };
+      const rstInp = document.getElementById("inp-restore-json");
+      if (rstInp) rstInp.onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const parsed = JSON.parse(rd.result);
+            const loaded = parsed.db || parsed;
+            if (loaded && Array.isArray(loaded.profiles)) {
+              db = loaded;
+              saveDB();
+              toast("✅ Progress restored safely!");
+              renderParent();
+            } else toast("Invalid backup file.");
+          } catch (_) { toast("Could not read backup file."); }
+        };
+        rd.readAsText(f);
+      };
+    }
+
     function renderParent() {
       const p = getProfile();
       if (!p) return;
@@ -3522,6 +4755,7 @@
       document.getElementById("p-kpi-master").textContent = `${secMaster} / ${skills.length}`;
       document.getElementById("p-kpi-arabic").textContent = `${qDone}/41 Qur'an • ${p.surahMastered.length}/21 Surah • ${n99Done}/99 Names • ${islDone}/29 Islamic`;
       document.getElementById("p-kpi-acc").textContent = att ? `${Math.round((cor / att) * 100)}%` : "—";
+      renderParentExtensions();
 
       // Table
       const filt = document.getElementById("p-filter-subj").value;
@@ -3617,14 +4851,17 @@
 
       // Arabic Subtabs (4 tabs: Qur'an Reader, Makharij, Trace, Surahs)
       const arTabs = [
+        ["ar-tab-hub", "arabic-hub-panel"],
         ["ar-tab-reader", "arabic-reader-panel"],
         ["ar-tab-makharij", "arabic-makharij-panel"],
         ["ar-tab-alpha", "arabic-alpha-panel"],
         ["ar-tab-surah", "arabic-surah-panel"],
         ["ar-tab-names99", "arabic-names99-panel"],
+        ["ar-tab-manners", "arabic-manners-panel"],
+        ["ar-tab-duas", "arabic-duas-panel"],
         ["ar-tab-islamic", "arabic-islamic-panel"]
       ];
-      const setArTab = (activeBtnId) => {
+      window.setArTab = (activeBtnId) => {
         arTabs.forEach(([btnId, panelId]) => {
           const active = btnId === activeBtnId;
           document.getElementById(panelId).classList.toggle("hidden", !active);
@@ -3634,9 +4871,42 @@
         });
       };
       arTabs.forEach(([btnId]) => {
-        document.getElementById(btnId).onclick = () => setArTab(btnId);
+        const el = document.getElementById(btnId); if (el) el.onclick = () => window.setArTab(btnId);
       });
       document.getElementById("qr-stage-filter").onchange = renderQuranReader;
+
+      // Slow Playback (0.75x) & Volume Controls
+      const slowBtn = document.getElementById("btn-slow-voice");
+      if (slowBtn) {
+        slowBtn.onclick = () => {
+          slowSpeechMode = !slowSpeechMode;
+          slowBtn.textContent = slowSpeechMode ? "🐢 0.75×" : "🐢 1×";
+          slowBtn.className = slowSpeechMode
+            ? "px-2.5 py-1.5 rounded-full bg-amber-400 text-amber-950 border border-amber-500 text-xs font-extrabold"
+            : "px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-extrabold";
+          toast(slowSpeechMode ? "🐢 Slower voice mode ON (0.75×)" : "⚡ Normal voice speed ON (1×)");
+        };
+      }
+      const volEl = document.getElementById("hud-vol");
+      if (volEl) {
+        volEl.oninput = (e) => {
+          voiceVolume = parseFloat(e.target.value) || 1.0;
+          if (qariAudio) qariAudio.volume = voiceVolume;
+        };
+      }
+      // World 2 Islamic Header Nav Dock buttons
+      document.querySelectorAll("[data-islamic-tab]").forEach((btn) => {
+        btn.onclick = () => {
+          sfxTap();
+          applyRealmTheme("islamic");
+          switchView("arabic");
+          const tab = btn.getAttribute("data-islamic-tab");
+          if (window.setArTab) window.setArTab(tab === "hub" ? "ar-tab-hub" : tab);
+        };
+      });
+      // Hydrate IndexedDB & Audio Library on startup
+      hydratePersistentData();
+
 
       // Parent PIN Modal
       const pm = document.getElementById("pin-modal");
